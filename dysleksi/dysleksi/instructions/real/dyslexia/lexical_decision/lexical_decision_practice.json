@@ -29,6 +29,16 @@
                 "resource": "resources/Enhanced L300-L309/L300.mp3",
                 "delayAfter": 500
             },
+            {
+                "action": "show",
+                "delayAfter": 0,
+                "element": "question-challenge"
+            },
+            {
+                "action": "show",
+                "delayAfter": 1000,
+                "element": "choices"
+            },
             // I denne opgave skal du vælge imellem et ord og et nonord.
             {
                 "action": "playSound",
@@ -36,23 +46,13 @@
                 "delayAfter": 750
             },
             {
-                "action": "show",
-                "delayAfter": 1500,
-                "element": "question-challenge"
-            },
-            {
-                "action": "show",
-                "delayAfter": 1500,
-                "element": "choices"
-            },
-            {
                 "action": "clickButton",
-                "delayAfter": 2500,
+                "delayAfter": 1000,
                 "element": "choice-true"
             },
             {
                 "action": "highlight",
-                "delayAfter": 1000,
+                "delayAfter": 3000,
                 "element": "next"
             }
         ]
