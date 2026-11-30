@@ -31,12 +31,6 @@
                 "resource": "resources/Enhanced L100-L109/L100.mp3",
                 "delayAfter": 500
             },
-            // I denne test skal du vælge det nonord, der bliver sagt.
-            {
-                "action": "playSound",
-                "resource": "resources/Enhanced L100-L109/L101.mp3",
-                "delayAfter": 750
-            },
             {
                 "action": "show",
                 "delayAfter": 0,
@@ -47,19 +41,28 @@
                 "delayAfter": 1000,
                 "element": "challenge-sound-btn"
             },
+            // I denne test skal du vælge det nonord, der bliver sagt.
+            {
+                "action": "playSound",
+                "resource": "resources/Enhanced L100-L109/L101.mp3",
+                "delayAfter": 750
+            },
+            // 1. Højttalerikonet aktiveres (+ 2. Nonordet afspilles)
             {
                 "action": "clickButton",
-                "delayAfter": 2500,
+                "delayAfter": 2000,
                 "element": "challenge-sound-btn"
             },
+            // 3. Det korrekte nonord markeres blandt svarmulighederne
             {
                 "action": "clickButton",
-                "delayAfter": 3500,
+                "delayAfter": 1000,
                 "element": "choice-kavaallit"
             },
+            // 4. Knappen "Videre" fremhæves og animeres
             {
                 "action": "highlight",
-                "delayAfter": 1000,
+                "delayAfter": 3000,
                 "element": "next"
             }
         ]
