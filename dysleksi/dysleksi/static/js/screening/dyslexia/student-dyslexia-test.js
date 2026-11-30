@@ -77,7 +77,7 @@ export class DyslexiaTestView extends GroupTestView {
     }
 
     async showQuestion(isPracticing, questionIndex) {
-        const canShow = await super.showQuestion(isPracticing, questionIndex);
+        const canShow = await super.showQuestion(isPracticing, questionIndex, false);
         if (canShow && this.currentQuestion.isReadAloud()) {
             if (this.mediaRecorder.micLost) {
                 // The microphone was lost before we got to this part.

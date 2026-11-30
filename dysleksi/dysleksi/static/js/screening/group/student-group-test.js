@@ -34,7 +34,7 @@ export class GroupTestView extends StudentTestView {
     }
 
     // ---- Questions ----
-    async showQuestion(isPracticing, questionIndex) {
+    async showQuestion(isPracticing, questionIndex, playWrongAnswerSound = true) {
         const canShow = this.setQuestion(isPracticing, questionIndex);
         if (canShow) {
             console.log("---------------------------------------------");
@@ -124,7 +124,7 @@ export class GroupTestView extends StudentTestView {
                 this.input = this.domElements.showQuestionFreeText(
                     () => this.selectFreeText(),
                     this.currentQuestion.writingGuidance && this.correctText(),
-                    (buttonId) => this.rejectAnswer(buttonId),
+                    (buttonId) => this.rejectAnswer(buttonId, playWrongAnswerSound),
                 );
             } else if (this.currentQuestion.type === "multiple_choice_match") {
                 this.answerButtons = [];
@@ -351,6 +351,7 @@ export class GroupTestView extends StudentTestView {
         }
     }
 
+    /* istanbul ignore next */
     rejectAnswer(buttonId, playSound = true) {
         this.domElements.makeButtonAngry(buttonId);
         /* istanbul ignore else */
