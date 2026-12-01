@@ -1314,7 +1314,7 @@ class TestPart(models.Model):
                             question.challenge.image.url
                         )
 
-                for answer in question.possible_answers.all().order_by("index"):
+                for answer in question.possible_answers.all():
                     answer_data = {
                         "id": answer.id,
                         "resource_id": answer.resource.id,
@@ -1877,6 +1877,9 @@ class Instruction(models.Model):
 
 
 class PossibleAnswer(models.Model):
+    class Meta:
+        ordering = ["index"]
+
     history = HistoricalRecords()
 
     question = models.ForeignKey(
