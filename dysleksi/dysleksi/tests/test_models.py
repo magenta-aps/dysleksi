@@ -44,6 +44,7 @@ from dysleksi.models import (
     TestAssignment,
     TestAssignmentStatus,
     TestPart,
+    TestPartResultsBreakdownRange,
     TestQuestion,
     TestResource,
     TestResponse,
@@ -79,6 +80,12 @@ class TestUser(DysleksiTest):
         for user, expected_groupname in cases:
             with self.subTest(user=user, expected_str=expected_groupname):
                 self.assertTrue(user.has_group(expected_groupname))
+
+
+class TestTestPartResultsBreakdownRange(DysleksiTest):
+    def test_str(self):
+        tprbr = TestPartResultsBreakdownRange(lower=2, upper=5)
+        self.assertEqual(str(tprbr), "(2, 5)")
 
 
 class TestReadingSupervisor(DysleksiTest):
@@ -557,7 +564,7 @@ class TestTestPart(DysleksiTest):
             name="Test", timeout=30000, partial_score_after=15000
         )
         with self.assertRaises(ValueError):
-            test_part.set_data_breakdown_ranges("foobar", [(1 - 2)])
+            test_part.set_data_breakdown_ranges("foobar", [1 - 2])
         test_part.set_data_breakdown_ranges(
             "answer_time_data_breakdown", [(None, 5), (5, None)]
         )
