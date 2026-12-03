@@ -1078,6 +1078,9 @@ class TestPartResultsBreakdownRange(models.Model):
     def as_tuple(self) -> Tuple[int | None, int | None]:
         return self.lower, self.upper
 
+    def __str__(self) -> str:
+        return str(self.as_tuple)
+
 
 def sync_rows(model: Any, existing: dict, desired: dict):
     """
