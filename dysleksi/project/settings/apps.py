@@ -21,5 +21,6 @@ INSTALLED_APPS = [
     "csp_helpers",
     "django_bootstrap5",
     "django_tables2",
+    "django_select2",
     "dysleksi",
 ]

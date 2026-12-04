@@ -117,12 +117,20 @@ msgstr ""
 msgid "Vælg venligst én elev"
 msgstr ""
 
-#: dysleksi/forms.py dysleksi/tables.py
-msgid "Testperson"
+#: dysleksi/forms.py
+msgid "Vælg testdeltager"
+msgstr ""
+
+#: dysleksi/forms.py
+msgid "Søg efter navn eller CPR-nummer"
 msgstr ""
 
 #: dysleksi/forms.py dysleksi/tables.py
 msgid "Test"
+msgstr ""
+
+#: dysleksi/forms.py dysleksi/tests/test_forms.py
+msgid "Ingen person fundet for CPR-nummer"
 msgstr ""
 
 #: dysleksi/forms.py
@@ -398,6 +406,10 @@ msgid "Start- og slutdato"
 msgstr ""
 
 #: dysleksi/tables.py
+msgid "Testperson"
+msgstr ""
+
+#: dysleksi/tables.py
 msgid "Startet"
 msgstr ""
 
@@ -556,13 +568,11 @@ msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/base.html
 #: dysleksi/templates/dysleksi/admin/modals/base.html
-#: dysleksi/templates/dysleksi/lobby/test_leader.html
 msgid "Luk"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/base.html
 #: dysleksi/templates/dysleksi/admin/test_assignment/detail_dyslexia.html
-#: dysleksi/templates/dysleksi/lobby/test_leader.html
 msgid "Tildel test"
 msgstr ""
 
@@ -596,6 +606,7 @@ msgid "Klasse %(class_name)s"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/base.html
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
 #: dysleksi/templates/dysleksi/admin/test_assignment/list.html
 msgid "Testoversigt"
 msgstr ""
@@ -675,6 +686,7 @@ msgid "Planlagt %(start|date:\"SHORT_DATE_FORMAT\")s"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/class/list.html
+#: dysleksi/templates/dysleksi/lobby/start_dyslexia_test.html
 msgid "Opret test"
 msgstr ""
 
@@ -723,6 +735,33 @@ msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/modals/cancel_test_base.html
 msgid "Fortsæt testen"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/modals/consent_required.html
+msgid "Forældresamtykke kræves"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/modals/consent_required.html
+msgid ""
+"Testpersonen er under 18 år, og kræver forældresamtykke for at tage "
+"ordblindetesten"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/modals/consent_required.html
+msgid ""
+"Ved at trykke på 'Indhent samtykke' sendes der en samtykkeanmodning til "
+"personens forældre/værge via e-Boks. Når der er indhentet samtykke fra "
+"forælder/værge, kan testen startes."
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/modals/consent_required.html
+#: dysleksi/templates/dysleksi/lobby/start_dyslexia_test.html
+#: dysleksi/templates/dysleksi/lobby/start_room.html
+msgid "Afbryd"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/modals/consent_required.html
+msgid "Indhent samtykke"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/modals/error.html
@@ -963,6 +1002,7 @@ msgid "CPR-nummer:"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/student/detail.html
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
 #, fuzzy
 #| msgid "Klasser"
 msgid "Klasse:"
@@ -1031,6 +1071,7 @@ msgid "Klasse %(class_name)s (%(student_count)s elever)"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/templatetags/details_popup.html
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
 msgid "Deltager:"
 msgstr ""
 
@@ -1058,6 +1099,39 @@ msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/templatetags/details_popup.html
 msgid "Deltest:"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+#, python-format
+msgid "%(test)s for %(person)s"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+msgid "Start test"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+msgid "Fødselsdato:"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+msgid "Skole:"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+msgid "Kommune:"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+msgid "Forældre/værger:"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+msgid "Oprettet:"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+msgid "Samtykke:"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/test_assignment/detail_dyslexia.html
@@ -1288,6 +1362,16 @@ msgstr ""
 msgid "Administrator"
 msgstr ""
 
+#: dysleksi/templates/dysleksi/lobby/start_dyslexia_test.html
+msgid "Opret ordblindetest"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/lobby/start_dyslexia_test.html
+msgid ""
+"Testpersonen er under 18 år og kræver forældresamtykke for at tage "
+"ordblindetesten"
+msgstr ""
+
 #: dysleksi/templates/dysleksi/lobby/start_room.html
 msgid "Opret test:"
 msgstr ""
@@ -1321,10 +1405,6 @@ msgid "Fjern sluttidspunkt"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/lobby/start_room.html
-msgid "Afbryd"
-msgstr ""
-
-#: dysleksi/templates/dysleksi/lobby/start_room.html
 msgid "Bekræft og opret test"
 msgstr ""
 
@@ -1338,14 +1418,6 @@ msgstr ""
 
 #: dysleksi/templates/dysleksi/lobby/teacher.html
 msgid "Start gruppetest"
-msgstr ""
-
-#: dysleksi/templates/dysleksi/lobby/test_leader.html
-msgid "Annuller"
-msgstr ""
-
-#: dysleksi/templates/dysleksi/lobby/test_leader.html
-msgid "Start test"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/message_queue.html

@@ -28,11 +28,11 @@ class GroupRequiredMixin(LoginRequiredMixin):
             q |= Q(name=group)
         return q
 
+    def user_is_permitted_via_group(self, user) -> bool:
+        return user.is_superuser or user.groups.filter(self.get_group_filter()).exists()
+
     def get(self, request, *args, **kwargs):
-        if (
-            request.user.is_superuser
-            or request.user.groups.filter(self.get_group_filter()).exists()
-        ):
+        if self.user_is_permitted_via_group(request.user):
             return super().get(request, *args, **kwargs)
         else:
             raise PermissionDenied

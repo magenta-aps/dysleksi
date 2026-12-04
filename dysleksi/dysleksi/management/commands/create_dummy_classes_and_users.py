@@ -8,7 +8,6 @@ from django.core.management.base import BaseCommand
 from dysleksi.models import (
     GRADES,
     Class,
-    ConsentRequest,
     Institution,
     ParentOrGuardian,
     ReadingSupervisor,
@@ -106,8 +105,8 @@ class Command(BaseCommand):
             defaults={
                 "first_name": "Test",
                 "last_name": "Person",
-                "cpr": "0222222220",
-                "uniid": "0222222220",
+                "cpr": "0101229999",  # Born 2022
+                "uniid": "0101229999",
             },
         )
         if created:
@@ -119,8 +118,8 @@ class Command(BaseCommand):
             defaults={
                 "first_name": "Parent",
                 "last_name": "Or Guardian",
-                "cpr": "0222222226",
-                "uniid": "0222222226",
+                "cpr": "0101221111",  # Born 1922
+                "uniid": "0101221111",
             },
         )
         if created:
@@ -129,13 +128,13 @@ class Command(BaseCommand):
 
         # Create student who is in idp
         student, created = Student.objects.update_or_create(
-            username="0111111111",
+            username="0101229998",
             defaults={
                 "is_staff": False,
                 "is_superuser": False,
                 "first_name": "Elev",
                 "last_name": "Elevsen",
-                "cpr": "0111111111",
+                "cpr": "0101229998",  # Born 2022
                 "institution": school,
                 "uniid": "1a2b3c4d5e",
             },
@@ -145,13 +144,13 @@ class Command(BaseCommand):
 
         # Create dummy student
         student2, created = Student.objects.update_or_create(
-            username="0111111112",
+            username="0101229997",
             defaults={
                 "is_staff": False,
                 "is_superuser": False,
                 "first_name": "Elev2",
                 "last_name": "Elevsen",
-                "cpr": "0111111112",
+                "cpr": "0101229997",  # Born 2022
                 "institution": school,
                 "uniid": "1a3b5c7d9e",
             },
@@ -167,7 +166,7 @@ class Command(BaseCommand):
                 "is_superuser": False,
                 "first_name": "Steve",
                 "last_name": "Jobs",
-                "cpr": "0111111113",
+                "cpr": "0101229996",  # Born 2022
                 "institution": school,
             },
         )
@@ -186,7 +185,7 @@ class Command(BaseCommand):
                     "is_superuser": False,
                     "first_name": f"Dummy{student_id}",
                     "last_name": f"Student{student_id}",
-                    "cpr": f"011111112{student_id}",
+                    "cpr": f"01012299{student_id:02}",
                     "institution": school,
                 },
             )
@@ -297,10 +296,3 @@ class Command(BaseCommand):
         for group_test_student in group_test_students:
             klasse.students.add(group_test_student)
             secondary_class.students.add(group_test_student)
-
-        # Add consent request for manual testing
-        consent_request, _ = ConsentRequest.objects.get_or_create(
-            requested_by=test_leader,
-            test_person=test_person,
-        )
-        consent_request.recipients.add(parent_or_guardian)

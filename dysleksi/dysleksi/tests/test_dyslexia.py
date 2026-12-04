@@ -7,48 +7,21 @@ from django.urls import reverse
 from django.utils import translation
 
 from dysleksi.models import (
-    DYSLEXIA_TEST_ADULT,
-    DYSLEXIA_TEST_CHILD,
     Correctness,
     CorrectnessCategory,
     PartResponse,
     PossibleAnswer,
     QuestionResponse,
     QuestionType,
-    Test,
     TestAssignment,
     TestPart,
     TestQuestion,
     TestResource,
     TestResponse,
-    TestType,
     User,
 )
-from dysleksi.tests.base import DysleksiTest
+from dysleksi.tests.base import DyslexiaTest
 from dysleksi.views import AssignmentView, RootView
-
-
-class DyslexiaTest(DysleksiTest):
-    @classmethod
-    def setUpTestData(cls):
-        super().setUpTestData()
-        cls.test_leader = cls.create_test_leader("testleder")
-        cls.adult = cls.create_test_person("voksen", first_name="Voksen")
-        cls.child = cls.create_test_person("barn", first_name="Barn")
-        cls.adult_test = Test.objects.create(
-            name=DYSLEXIA_TEST_ADULT, test_type=TestType.DYSLEXIA
-        )
-        cls.child_test = Test.objects.create(
-            name=DYSLEXIA_TEST_CHILD, test_type=TestType.DYSLEXIA
-        )
-        cls.adult_test.parts.add(
-            TestPart.objects.create(
-                name="Lytteforståelse", timeout=0, partial_score_after=0
-            )
-        )
-        cls.assignment = TestAssignment.objects.create(
-            test=cls.adult_test, teacher=cls.test_leader, student=cls.adult
-        )
 
 
 class TestDyslexiaUsers(DyslexiaTest):
@@ -137,18 +110,6 @@ class TestQuestionnaireOptions(DyslexiaTest):
 
 
 class TestTestLeaderViews(DyslexiaTest):
-    def test_lobby(self):
-        view = self.setup_view(RootView, self.test_leader)
-        self.assertEqual(view.get_template_names(), ["dysleksi/lobby/test_leader.html"])
-
-        self.client.force_login(self.test_leader)
-        response = self.client.get(reverse("dysleksi:root"))
-        self.assertContains(response, "Tildel test")
-        self.assertContains(response, self.adult.get_full_name())
-        self.assertContains(response, self.child.get_full_name())
-        self.assertContains(response, DYSLEXIA_TEST_ADULT)
-        self.assertContains(response, DYSLEXIA_TEST_CHILD)
-
     def test_test_person_sees_a_blank_lobby(self):
         view = self.setup_view(RootView, self.adult)
         self.assertEqual(view.get_template_names(), ["dysleksi/lobby/student.html"])
@@ -159,27 +120,23 @@ class TestTestLeaderViews(DyslexiaTest):
             with self.subTest(test=test):
                 response = self.client.post(
                     reverse("dysleksi:start_dyslexia_test"),
-                    {"test_person": self.adult.pk, "test": test.pk},
+                    {"test_person": self.adult.cpr, "test": test.pk},
                 )
                 assignment = TestAssignment.objects.latest("pk")
                 self.assertRedirects(
                     response,
-                    reverse("dysleksi:room", kwargs={"pk": assignment.pk}),
+                    reverse("dysleksi:assignment_detail", kwargs={"pk": assignment.pk}),
                     fetch_redirect_response=False,
                 )
                 self.assertEqual(assignment.test, test)
                 self.assertEqual(assignment.student_id, self.adult.pk)
                 self.assertEqual(assignment.teacher_id, self.test_leader.pk)
 
-    def test_start_test_without_test_person(self):
-        self.client.force_login(self.test_leader)
-        response = self.client.post(reverse("dysleksi:start_dyslexia_test"))
-        self.assertEqual(response.status_code, 400)
-
     def test_only_test_leaders_start_tests(self):
         self.client.force_login(self.teacher)
         response = self.client.post(
-            reverse("dysleksi:start_dyslexia_test"), {"test_person": self.adult.pk}
+            reverse("dysleksi:start_dyslexia_test"),
+            {"test_person": self.adult.cpr, "test": self.adult_test.pk},
         )
         self.assertEqual(response.status_code, 403)
 

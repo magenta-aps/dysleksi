@@ -1,0 +1,104 @@
+{% extends "dysleksi/admin/base.html" %}
+{% load i18n %}
+{% load static %}
+{% load consent_history from element_tags %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dysleksi:class_list' %}">{% translate 'Testoversigt' %}</a></li>
+<li class="breadcrumb-item active" aria-current="page">
+    {% blocktranslate trimmed with person=assignment.student.get_full_name test=assignment.test.name %}
+    {{ test }} for {{ person }}
+    {% endblocktranslate %}
+</li>
+{% endblock %}
+
+{% block inner_content %}
+<div class="row">
+    <div class="col-9">
+        <h5 class="mt-2 mb-4">
+            <i class="ph ph-notebook"></i>
+            {{ assignment.student.get_full_name }}
+            -
+            {{ assignment.test.name }}
+        </h5>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-9">
+        <div class="detail card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                {% with accepted=assignment.consentrequest.response.accepted %}
+                <h3 class="mt-2">
+                    {% if not assignment.consentrequest.response %}
+                    {% translate "Afventer forældresamtykke" %}
+                    {% elif accepted %}
+                    {% translate "Klar til at starte" %}
+                    {% elif not accepted %}
+                    {% translate "Samtykke ikke givet - testen kan ikke startes" %}
+                    {% endif %}
+                </h3>
+                <a href="{% url 'dysleksi:room' pk=assignment.pk %}"
+                   class="btn btn-primary {% if not accepted %}disabled{% endif %}"
+                   {% if not accepted %}disabled{% endif %}>
+                    {% translate "Start test" %}
+                    <i class="ph-fill ph-play"></i>
+                </a>
+                {% endwith %}
+            </div>
+            <div class="card-body">
+                <div class="table-container">
+                    <table class="table">
+                        <tr>
+                            <td>{% translate "Deltager:" %}:</td>
+                            <td>
+                                {{ assignment.student.get_full_name }}
+                                {% if assignment.student.cpr %}({{ assignment.student.cpr }}){% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>{% translate "Fødselsdato:" %}</td>
+                            <td>{{ cpr_person.dob }}</td>
+                        </tr>
+                        <tr>
+                            <td>{% translate "Klasse:" %}</td>
+                            <td>{{ assignment.student.main_class }}</td>
+                        </tr>
+                        <tr>
+                            <td>{% translate "Skole:" %}</td>
+                            <td>{{ assignment.student.institution.name }}</td>
+                        </tr>
+                        <tr>
+                            <td>{% translate "Kommune:" %}</td>
+                            <td>{{ assignment.student.municipality }}</td>
+                        </tr>
+                        <tr>
+                            <td>{% translate "Forældre/værger:" %}</td>
+                            <td>
+                                {% for recipient in assignment.consentrequest.recipients.all %}
+                                {{ recipient.get_full_name }}
+                                <br>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>{% translate "Oprettet:" %}</td>
+                            <td>{{ assignment.created|date:"DATETIME_FORMAT" }}</td>
+                        </tr>
+                        <tr>
+                            <td>{% translate "Samtykke:" %}</td>
+                            <td>{% consent_history assignment %}</td>
+                        </tr>
+                        {% if completed %}
+                        <tr>
+                            <td>{% translate "Gennemført:" %}</td>
+                            <td>{{ completed_at|date:"DATETIME_FORMAT" }}</td>
+                        </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

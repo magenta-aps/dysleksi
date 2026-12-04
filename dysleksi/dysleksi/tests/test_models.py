@@ -236,6 +236,14 @@ class TestStudent(DysleksiTest):
 
         self.assertEqual(Student(cpr=None).gender, Gender.UNKNOWN)
 
+    def test_main_class(self):
+        self.assertEqual(self.student1.main_class, self.klasse)
+        # Create student not belonging to any class
+        student3 = self.create_student(
+            "TestStudent3", cpr=1234567892, first_name="Test3", last_name="Elev"
+        )
+        self.assertIsNone(student3.main_class)
+
 
 class TestParentOrGuardian(DysleksiTest):
     @classmethod
@@ -754,6 +762,10 @@ class TestTestAssignment(ResponseTest):
                 )
             ).order_by("pk"),
         )
+
+    def test_created_property(self):
+        self.assertIsNotNone(self.test_assignment_student.created)
+        self.assertIsNotNone(self.test_assignment_class.created)
 
 
 class TestTestResponse(ResponseTest):

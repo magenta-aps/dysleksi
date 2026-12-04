@@ -15,6 +15,8 @@ from django.test.client import RequestFactory
 from django.utils import timezone
 
 from dysleksi.models import (
+    DYSLEXIA_TEST_ADULT,
+    DYSLEXIA_TEST_CHILD,
     PARENTS_OR_GUARDIANS,
     READING_SUPERVISORS,
     STUDENTS,
@@ -834,7 +836,34 @@ class ResponseTest(DysleksiTest):
         cls.wordreading_questionresponse_1.save()
 
 
-class ConsentTest(DysleksiTest):
+class DyslexiaTest(DysleksiTest):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.test_leader = cls.create_test_leader("testleder")
+        cls.adult = cls.create_test_person(
+            "voksen", first_name="Voksen", last_name="Voksensen", cpr="0101012222"
+        )
+        cls.child = cls.create_test_person(
+            "barn", first_name="Barn", last_name="Barnsen", cpr="0202023333"
+        )
+        cls.adult_test = Test.objects.create(
+            name=DYSLEXIA_TEST_ADULT, test_type=TestType.DYSLEXIA
+        )
+        cls.child_test = Test.objects.create(
+            name=DYSLEXIA_TEST_CHILD, test_type=TestType.DYSLEXIA
+        )
+        cls.adult_test.parts.add(
+            TestPart.objects.create(
+                name="Lytteforståelse", timeout=0, partial_score_after=0
+            )
+        )
+        cls.assignment = TestAssignment.objects.create(
+            test=cls.adult_test, teacher=cls.test_leader, student=cls.adult
+        )
+
+
+class ConsentTest(DyslexiaTest):
     @classmethod
     def setUpTestData(cls):
         super().setUpTestData()
@@ -861,6 +890,7 @@ class ConsentTest(DysleksiTest):
             last_name="Or Guardian",
         )
         cls.consent_request, _ = ConsentRequest.objects.get_or_create(
+            assignment=cls.assignment,
             requested_by=cls.test_leader,
             test_person=cls.test_person,
         )

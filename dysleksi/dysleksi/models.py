@@ -406,6 +406,13 @@ class Student(PermissionsMixin, User):
         # The last digit of a CPR number is even for women and odd for men
         return Gender.FEMALE if self.cpr % 2 == 0 else Gender.MALE
 
+    @cached_property
+    def main_class(self) -> "Class | None":
+        try:
+            return self.classes.get(is_main=True)
+        except Class.DoesNotExist:
+            return None
+
     class Meta:
         verbose_name = _("elev")
         verbose_name_plural = _("elever")
@@ -509,6 +516,9 @@ class TestPerson(Student):
     class Meta:
         verbose_name = _("testperson")
         verbose_name_plural = _("testpersoner")
+
+    def requires_consent_for(self, test: "Test") -> bool:
+        return True  # TODO: implement logic
 
 
 @receiver(post_save, sender=TestPerson)
@@ -1061,6 +1071,10 @@ class TestAssignment(PermissionsMixin, models.Model):
             raise ValueError(  # pragma: no cover
                 "cannot get `class_for_nav` for %r" % self
             )
+
+    @cached_property
+    def created(self):
+        return self.history.earliest("history_date").history_date
 
 
 class TestPartResultsBreakdownRange(models.Model):
@@ -3024,6 +3038,12 @@ class ConsentRequest(PermissionsMixin, models.Model):
         default=get_consent_request_id,
         db_index=True,
         editable=False,
+    )
+
+    assignment = models.OneToOneField(
+        TestAssignment,
+        null=True,  # TODO: make this non-nullable
+        on_delete=models.CASCADE,
     )
 
     requested_by = models.ForeignKey(

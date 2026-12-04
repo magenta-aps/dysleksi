@@ -1,0 +1,72 @@
+{% extends "dysleksi/admin/base.html" %}
+{% load i18n %}
+{% load static %}
+{% load django_bootstrap5 %}
+{% load consent_required_modal from modals %}
+
+{% block inner_content %}
+<div class="mb-3">
+    <form novalidate method="post" class="start-room">
+        <h1>{% translate "Opret ordblindetest" %}</h1>
+        <div class="table-container col-8 mt-4 mb-3 px-4 py-4">
+            {% csrf_token %}
+            {% bootstrap_form_errors form type="non_fields" %}
+            <div class="mb-3">
+                {% bootstrap_field form.test_person wrapper_class="test-person mb-2" field_class="d-flex" %}
+                <dl class="test-person-contents d-none"></dl>
+                <div id="consent-required" class="d-none">
+                    <i class="ph-fill ph-info"></i>
+                    {% translate "Testpersonen er under 18 år og kræver forældresamtykke for at tage ordblindetesten" %}
+                </div>
+            </div>
+            <div class="my-3">
+                {% bootstrap_field form.test wrapper_class="test mb-2" %}
+                <ul class="test-contents d-none"></ul>
+            </div>
+        </div>
+        <div class="d-flex">
+            <a href="{% url 'dysleksi:root' %}" class="btn btn-outline-secondary me-3">
+                <i class="ph ph-x"></i>
+                {% translate "Afbryd" %}
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="ph ph-check"></i>
+                {% translate "Opret test" %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block modals %}
+{% consent_required_modal %}
+{% endblock %}
+
+{% block css %}
+{{ block.super }}
+{{ form.media.css }}
+{% endblock %}
+
+{% block js %}
+{{ block.super }}
+<script src="{% static "vendor/js/select2/jquery.min.js" %}"></script>
+{{ form.media.js }}
+<script>
+// Select2 uses jQuery events, so we use jQuery here to listen for those events
+(function () {
+    $(document).ready(function () {
+        const select2 = $("#id_test_person");
+        select2.on('select2:select', function(e) {
+            // Convert jQuery event to DOM `CustomEvent` and dispatch it on the underlying
+            // DOM element (this is picked up by `start-dyslexia-test-form.js`.)
+            select2[0].dispatchEvent(new CustomEvent("select", { detail: e.params.data }));
+        });
+    });
+})();
+</script>
+{% endblock %}
+
+{% block js_module %}
+{{ block.super }}
+<script type="module" src="{% static 'js/admin/start-dyslexia-test-form.js' %}"></script>
+{% endblock %}

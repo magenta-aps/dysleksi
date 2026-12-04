@@ -6,6 +6,7 @@ from django.http import HttpResponse
 from django.urls import URLPattern, URLResolver, path
 
 from dysleksi.views import (
+    AssignmentDetailView,
     AssignmentPartResultsView,
     AssignmentResultListView,
     AssignmentResultsFlagView,
@@ -22,6 +23,7 @@ from dysleksi.views import (
     QuestionResponseAnswerSoundDetail,
     QuestionResponseUpdateView,
     RootView,
+    Select2CPRSearchView,
     StartAssignmentView,
     StartDyslexiaTestView,
     StatsView,
@@ -57,6 +59,11 @@ urlpatterns: list[URLResolver | URLPattern] = [
         "assignment/<int:pk>/messages/",
         MessageStorageView.as_view(),
         name="store_message",
+    ),
+    path(
+        "assignment/<int:pk>/detail/",
+        AssignmentDetailView.as_view(),
+        name="assignment_detail",
     ),
     path("admin/classes/", ClassListView.as_view(), name="class_list"),
     path("admin/classes/<int:pk>/", ClassDetailView.as_view(), name="class_detail"),
@@ -123,5 +130,10 @@ urlpatterns: list[URLResolver | URLPattern] = [
         "consent/done/<int:pk>/",
         ConsentDone.as_view(),
         name="consent_done",
+    ),
+    path(
+        "select2/cpr/",
+        Select2CPRSearchView.as_view(),
+        name="select2_cpr_search",
     ),
 ]

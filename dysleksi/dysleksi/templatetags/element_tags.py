@@ -10,3 +10,10 @@ from django.template.defaultfilters import register
 )
 def details_popup(context):
     return {**context.flatten()}  # pragma: no cover
+
+
+@register.inclusion_tag(
+    "dysleksi/admin/templatetags/consent_history.html", takes_context=False
+)
+def consent_history(assignment):
+    return {"assignment": assignment}  # pragma: no cover

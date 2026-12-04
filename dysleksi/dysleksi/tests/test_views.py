@@ -21,6 +21,7 @@ from django.http.response import (
     HttpResponse,
     HttpResponseBadRequest,
     HttpResponseRedirect,
+    JsonResponse,
 )
 from django.test import RequestFactory, override_settings
 from django.urls import reverse
@@ -29,6 +30,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views import View
 from openpyxl import load_workbook
 
+from dysleksi.mixins import CPRPerson
 from dysleksi.models import (
     Class,
     ConsentResponse,
@@ -50,8 +52,9 @@ from dysleksi.models import (
     User,
 )
 from dysleksi.tables import PartResultTable, StudentTestResponseTable, TestResultTable
-from dysleksi.tests.base import ConsentTest, DysleksiTest, ResponseTest
+from dysleksi.tests.base import ConsentTest, DysleksiTest, DyslexiaTest, ResponseTest
 from dysleksi.views import (
+    AssignmentDetailView,
     AssignmentPartResultsView,
     AssignmentResultListView,
     AssignmentResultsFlagView,
@@ -68,6 +71,8 @@ from dysleksi.views import (
     QuestionResponseAnswerSoundDetail,
     QuestionResponseUpdateView,
     RootView,
+    Select2CPRSearchView,
+    StartDyslexiaTestView,
     StudentDetailView,
     TestAssignmentListView,
     TestResponseView,
@@ -84,7 +89,17 @@ class TestUserTypeMixin(DysleksiTest):
         self.assertEqual(view.get_template_names(), ["dysleksi/student.html"])
 
 
-class TestRootView(DysleksiTest):
+class TestRootView(DyslexiaTest):
+    def test_get_redirects(self):
+        cases: list[tuple[User, str]] = [
+            (self.teacher, "dysleksi:class_list"),
+            (self.test_leader, "dysleksi:start_dyslexia_test"),
+        ]
+        for user, urlname in cases:
+            with self.subTest(user=user, urlname=urlname):
+                view = self.setup_view(RootView, user)
+                self.assertEqual(view.response["Location"], reverse(urlname))
+
     def test_get_template_names(self):
         cases: list[tuple[User, str | None]] = [
             (self.teacher, "dysleksi/lobby/teacher.html"),
@@ -114,7 +129,7 @@ class TestRootView(DysleksiTest):
                     self.assertIsInstance(context_data, dict)
 
 
-class TestAssignmentView(DysleksiTest):
+class TestAssignmentView(DyslexiaTest):
 
     @classmethod
     def setUpTestData(cls):
@@ -172,6 +187,12 @@ class TestAssignmentView(DysleksiTest):
                 "dysleksi/screening/student.html",
                 "class_123",
                 self.assignment3,
+            ),
+            (
+                self.test_leader,
+                "dysleksi/admin/test_assignment/detail_dyslexia.html",
+                "foo",
+                self.assignment,
             ),
         ]
         for user, template_name, room_name, assignment in cases:
@@ -1128,7 +1149,80 @@ class TestStartRoomView(DysleksiTest):
 
     def _assert_response_redirects(self, response, redirect):
         self.assertIsInstance(response, HttpResponseRedirect)
-        self.assertEqual(response["Location"], redirect)
+
+
+class TestStartDyslexiaTestView(DyslexiaTest):
+    def test_form_valid(self):
+        self.client.force_login(self.test_leader)
+        data = {
+            "test_person": self.child.cpr,
+            "test": self.child_test.pk,
+        }
+        response = self.client.post(reverse("dysleksi:start_dyslexia_test"), data=data)
+        assignment = TestAssignment.objects.order_by("-pk").first()
+        expected_url = reverse(
+            "dysleksi:assignment_detail", kwargs={"pk": assignment.pk}
+        )
+        self.assertEqual(response["Location"], expected_url)
+
+    def test_get_form_kwargs(self):
+        view = self.setup_view(StartDyslexiaTestView, self.test_leader)
+        self.assertEqual(view.get_form_kwargs()["test_leader"], self.test_leader)
+
+    def test_access_denied(self):
+        for user in (
+            self.student1,
+            self.other_user,
+            self.other_teacher,
+            self.inactive_user,
+            self.not_logged_in_user,
+            self.teacher,
+            self.adult,
+            self.child,
+        ):
+            with self.subTest(user=user):
+                with self.assertRaises(PermissionDenied):
+                    self.setup_view(StartDyslexiaTestView, user)
+
+
+class TestAssignmentDetailView(DyslexiaTest):
+    def test_get_context_data(self):
+        for completed in (False, True):
+            with self.subTest(completed=completed):
+                # Arrange
+                if completed:
+                    TestResponse.objects.get_or_create(
+                        assignment=self.assignment,
+                        student=self.adult,
+                        completed=True,
+                    )
+                # Act
+                view = self.setup_view(
+                    AssignmentDetailView, self.test_leader, pk=self.assignment.pk
+                )
+                context_data = view.get_context_data()
+                # Assert
+                self.assertIn("cpr_person", context_data)
+                self.assertIn("completed", context_data)
+                self.assertIsInstance(context_data["cpr_person"], CPRPerson)
+                self.assertEqual(context_data["completed"], completed)
+                if completed:
+                    self.assertIn("completed_at", context_data)
+
+    def test_access_denied(self):
+        for user in (
+            self.student1,
+            self.other_user,
+            self.other_teacher,
+            self.inactive_user,
+            self.not_logged_in_user,
+            self.teacher,
+            self.adult,
+            self.child,
+        ):
+            with self.subTest(user=user):
+                with self.assertRaises(PermissionDenied):
+                    self.setup_view(AssignmentDetailView, user, pk=self.assignment.pk)
 
 
 class TestAssignmentResultsView(ResponseTest):
@@ -2748,6 +2842,64 @@ class TestQuestionResponseUpdateView(ResponseTest):
         view = QuestionResponseUpdateView()
         view.setup(request)
         return view.post(request)
+
+
+class TestSelect2CPRSearchView(DyslexiaTest):
+    def test_get_searches_cpr(self):
+        view = self.setup_view(
+            Select2CPRSearchView,
+            self.test_leader,
+            query_params={"term": self.adult.cpr},
+        )
+        self.assertIsInstance(view.response, JsonResponse)
+        self.assertDictEqual(
+            json.loads(view.response.content),
+            {
+                "results": [
+                    {
+                        "id": "0101012222",
+                        "text": "Voksen Voksensen (0101012222)",
+                        "parents": [
+                            {
+                                "cpr": "0202751111",
+                                "first_name": "Forælder 1",
+                                "last_name": "Navnsen",
+                                "parents": [],
+                            },
+                            {
+                                "cpr": "0202751112",
+                                "first_name": "Forælder 2",
+                                "last_name": "Navnsen",
+                                "parents": [],
+                            },
+                        ],
+                        "dob": "01.01.1901",
+                        "consent_required": False,
+                        "class": None,
+                        "institution": None,
+                        "municipality": None,
+                    }
+                ],
+                "more": False,
+            },
+        )
+
+    def test_access_denied(self):
+        for user in (
+            self.student1,
+            self.other_user,
+            self.other_teacher,
+            self.inactive_user,
+            self.not_logged_in_user,
+            self.teacher,
+            self.adult,
+            self.child,
+        ):
+            with self.subTest(user=user):
+                with self.assertRaises(PermissionDenied):
+                    self.setup_view(
+                        Select2CPRSearchView, user, query_params={"term": "foobar"}
+                    )
 
 
 class TestConsentStart(ConsentTest):
