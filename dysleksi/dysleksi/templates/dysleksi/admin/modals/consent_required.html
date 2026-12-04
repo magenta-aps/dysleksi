@@ -1,0 +1,24 @@
+{% extends 'dysleksi/admin/modals/base.html' %}
+{% load i18n %}
+
+{% block modal_title %}{% translate 'Forældresamtykke kræves' %}{% endblock %}
+{% block modal_backdrop %}{% endblock %}
+
+{% block modal_body %}
+<p>
+    {% blocktranslate trimmed %}
+    Testpersonen er under 18 år, og kræver forældresamtykke for at tage ordblindetesten
+    {% endblocktranslate %}
+</p>
+<p>
+    {% blocktranslate trimmed %}
+    Ved at trykke på 'Indhent samtykke' sendes der en samtykkeanmodning til personens forældre/værge via e-Boks.
+    Når der er indhentet samtykke fra forælder/værge, kan testen startes.
+    {% endblocktranslate %}
+</p>
+{% endblock %}
+
+{% block modal_footer %}
+<button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{% translate 'Afbryd' %}</button>
+<button type="button" class="btn btn-primary confirm-btn">{% translate 'Indhent samtykke' %}</button>
+{% endblock %}

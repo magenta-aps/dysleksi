@@ -1,8 +1,13 @@
+# SPDX-FileCopyrightText: 2025 Magenta ApS <info@magenta.dk>
+#
+# SPDX-License-Identifier: MPL-2.0
 import json
+import logging
 
 from django import forms
 from django.db.models import Prefetch
 from django.forms import (
+    CharField,
     ModelChoiceField,
     ModelMultipleChoiceField,
     ValidationError,
@@ -11,14 +16,18 @@ from django.forms import (
 from django.utils import timezone
 from django.utils.functional import cached_property
 from django.utils.translation import gettext_lazy as _
+from django_select2.forms import HeavySelect2Widget
 from dynamic_forms import DynamicField, DynamicFormMixin
 
+from dysleksi.mixins import CPRLookupMixin
 from dysleksi.models import (
     GRADES,
     Class,
+    ConsentRequest,
     ConsentResponse,
     Gender,
     Institution,
+    ParentOrGuardian,
     PlannedDateTime,
     Student,
     Test,
@@ -27,6 +36,8 @@ from dysleksi.models import (
     TestPerson,
     TestType,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class HTML5DateWidget(widgets.Input):
@@ -333,22 +344,99 @@ class StartRoomForm(DynamicFormMixin, forms.ModelForm):
         return None
 
 
-class TestPersonChoiceField(ModelChoiceField):
-    def label_from_instance(self, obj):
-        return obj.get_full_name()
+class TestPersonWidget(HeavySelect2Widget):
+    data_view = "dysleksi:select2_cpr_search"
 
 
-class StartDyslexiaTestForm(forms.Form):
-    test_person = TestPersonChoiceField(
-        queryset=TestPerson.objects.order_by("first_name", "last_name"),
-        label=_("Testperson"),
-        widget=forms.RadioSelect,
+class StartDyslexiaTestForm(DynamicFormMixin, CPRLookupMixin, forms.ModelForm):
+    class Meta:
+        model = TestAssignment
+        exclude = ("teacher", "student", "student_subset")
+
+    test_person = CharField(
+        required=True,
+        label=_("Vælg testdeltager"),
+        widget=TestPersonWidget(
+            attrs={
+                "data-theme": "bootstrap-5",
+                "data-placeholder": _("Søg efter navn eller CPR-nummer"),
+            }
+        ),
     )
-    test = ModelChoiceField(
-        queryset=Test.objects.filter(test_type=TestType.DYSLEXIA).order_by("pk"),
+
+    test = DynamicField(
+        ModelChoiceField,
+        queryset=lambda form: (
+            Test.objects.filter(test_type=TestType.DYSLEXIA).order_by("pk")
+        ),
         label=_("Test"),
-        widget=forms.RadioSelect,
+        widget=TestSelect(),
     )
+
+    def __init__(self, test_leader, *args, **kwargs):
+        self.test_leader = test_leader
+        super().__init__(*args, **kwargs)
+        self.instance.teacher = test_leader
+
+    def clean_test_person(self):
+        cpr = self.cleaned_data["test_person"]
+        try:
+            return self._search_cpr_number(cpr)[0]
+        except IndexError:
+            raise ValidationError(_("Ingen person fundet for CPR-nummer"))
+
+    def save(self, commit=True):
+        cpr_person = self.cleaned_data["test_person"]
+        defaults = {
+            "cpr": cpr_person.cpr,
+            "first_name": cpr_person.first_name,
+            "last_name": cpr_person.last_name,
+        }
+
+        # Create or update `TestPerson`
+        try:
+            # Find existing `Student` with same CPR
+            student = Student.objects.get(cpr=cpr_person.cpr)
+        except Student.DoesNotExist:
+            # Create or update `TestPerson` (without `Student`)
+            defaults["username"] = cpr_person.cpr
+            test_person, created = TestPerson.objects.update_or_create(
+                cpr=cpr_person.cpr, defaults=defaults
+            )
+        else:
+            # "Upgrade" `Student` to `TestPerson` by creating or updating a
+            # `TestPerson` subclass instance for this student.
+            defaults["username"] = student.username
+            test_person, created = TestPerson.objects.update_or_create(
+                student_ptr=student, defaults=defaults
+            )
+
+        # Create or update `ParentOrGuardian`
+        parents = []
+        for p in cpr_person.parents:
+            parent, created = ParentOrGuardian.objects.update_or_create(
+                cpr=p.cpr,
+                username=p.cpr,
+                defaults={"first_name": p.first_name, "last_name": p.last_name},
+            )
+            parents.append(parent)
+
+        self.instance.student = test_person
+        logger.info("%s %r", "created" if created else "updated", test_person)
+
+        if test_person.requires_consent_for(self.instance.test):
+            assignment = super().save(commit=commit)
+            consent_request = ConsentRequest.objects.create(
+                assignment=assignment,
+                requested_by=self.test_leader,
+                test_person=test_person,
+            )
+            consent_request.recipients.set(parents)
+            logger.info("created %r", consent_request)
+            # TODO: send e-Boks message
+            return assignment
+        else:
+            return super().save(commit=commit)  # pragma: no cover
 
 
 class StatsFilterForm(forms.Form):

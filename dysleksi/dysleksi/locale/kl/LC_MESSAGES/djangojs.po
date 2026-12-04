@@ -17,6 +17,30 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: dysleksi/static/js/admin/start-dyslexia-test-form.js
+msgid "Navn:"
+msgstr ""
+
+#: dysleksi/static/js/admin/start-dyslexia-test-form.js
+msgid "Fødseldato:"
+msgstr ""
+
+#: dysleksi/static/js/admin/start-dyslexia-test-form.js
+msgid "Klasse:"
+msgstr ""
+
+#: dysleksi/static/js/admin/start-dyslexia-test-form.js
+msgid "Skole:"
+msgstr ""
+
+#: dysleksi/static/js/admin/start-dyslexia-test-form.js
+msgid "Kommune:"
+msgstr ""
+
+#: dysleksi/static/js/admin/start-dyslexia-test-form.js
+msgid "Forældre/værger:"
+msgstr ""
+
 #: dysleksi/static/js/admin/update-question-response.js
 msgid "Forkert"
 msgstr ""

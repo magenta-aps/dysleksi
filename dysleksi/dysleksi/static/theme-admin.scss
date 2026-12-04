@@ -479,8 +479,10 @@ textarea.form-control {
     display: none;
   }
 }
+
 // Contents of the selected test
-.test-contents {
+.test-contents,
+.test-person-contents {
   display: inline-block;
   margin: 0;
   padding: 0.5 * $spacer $spacer 0.5 * $spacer 1.75 * $spacer;
@@ -489,6 +491,32 @@ textarea.form-control {
   border: 1px solid $mono-gray-lighter;
   border-radius: 0.5 * $spacer;
 }
+.test-person-contents {
+  display: grid;
+  width: fit-content;
+  grid-template-columns: repeat(2, 1fr); /* 2 equal columns */
+  grid-gap: 0 $spacer;
+  grid-auto-flow: dense;
+  padding: 0.5 * $spacer $spacer;
+
+  dt {
+    grid-column: 1;
+  }
+
+  dd {
+    grid-column: 2;
+
+    p {
+      padding: 0;
+      margin-bottom: 0.25 * $spacer;
+    }
+  }
+}
+#consent-required {
+  padding: $spacer 0;
+  color: $blue-dark;
+}
+
 // Text input fields
 .form-control {
   font-size: 0.75 * $spacer;
@@ -2382,6 +2410,49 @@ $border-radius-student-card: $spacer / 4 * 3;
       color: $blue-darkest;
       border: 1px solid $mono-gray-lightest;
       text-decoration: none;
+    }
+  }
+}
+
+span.select2-container--bootstrap-5 {
+  padding: 0.5 * $spacer 0.25 * $spacer 0.25 * $spacer 0.25 * $spacer;
+  height: auto !important;
+  border: 1px solid $mono-gray-lightest !important;
+  border-radius: $spacer !important;
+}
+span.select2-search--dropdown {
+  padding: 0.25 * $spacer;
+}
+span.select2-container--open .select2-dropdown--below {
+  padding: 0.25 * $spacer;
+  border: 1px solid $mono-gray-lightest !important;
+}
+
+.detail.card {
+  .card-body {
+    padding: 0 0 0.5 * $spacer 0;
+    background: $white;
+    border: 1px solid $mono-gray-lighter !important;
+    border-top: none !important;
+    border-radius: 0 0 var(--bs-card-inner-border-radius) var(--bs-card-inner-border-radius);
+
+    .table-container {
+      border: none;
+      border-radius: 0;
+
+      .table {
+        tr {
+          border-bottom: 1px solid $mono-gray-lighter;
+
+          &:last-child {
+            border-bottom: none;
+          }
+
+          td:last-child {
+            width: 10%;
+          }
+        }
+      }
     }
   }
 }

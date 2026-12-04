@@ -1,11 +1,14 @@
 # SPDX-FileCopyrightText: 2025 Magenta ApS <info@magenta.dk>
 #
 # SPDX-License-Identifier: MPL-2.0
+from unittest.mock import patch
+
 from django.utils.translation import gettext_lazy as _
 
-from dysleksi.forms import ConsentForm, StartRoomForm
-from dysleksi.models import ConsentResponse
-from dysleksi.tests.base import ConsentTest, DysleksiTest
+from dysleksi.forms import ConsentForm, StartDyslexiaTestForm, StartRoomForm
+from dysleksi.mixins import CPRPerson
+from dysleksi.models import ConsentRequest, ConsentResponse
+from dysleksi.tests.base import ConsentTest, DysleksiTest, DyslexiaTest
 
 
 class TestStartRoomForm(DysleksiTest):
@@ -109,6 +112,46 @@ class TestStartRoomForm(DysleksiTest):
             "is_immediate": "n",
             "has_end": "n",
         }
+
+
+class TestStartDyslexiaForm(DyslexiaTest):
+    def get_form(self, **data):
+        data.setdefault("test_person", self.child.cpr)
+        data.setdefault("test", self.child_test)
+        form = StartDyslexiaTestForm(
+            test_leader=self.test_leader,
+            data=data,
+        )
+        form.full_clean()
+        return form
+
+    def test_invalid_cpr_raises_validation_error(self):
+        form = self.get_form(test_person="unknown")
+        self.assertFormError(
+            form, "test_person", _("Ingen person fundet for CPR-nummer")
+        )
+
+    def test_save_valid_cpr_creates_consent_request(self):
+        form = self.get_form()
+        assignment = form.save()
+        self.assertTrue(
+            ConsentRequest.objects.filter(
+                assignment=assignment, test_person=assignment.student
+            ).exists()
+        )
+
+    def test_save_creates_test_person_for_new_cpr(self):
+        # Use CPR not associated with any `TestPerson` or `Student`
+        cpr = "0303034444"
+        cpr_person = CPRPerson(
+            cpr=cpr, first_name="Fornavn", last_name="Efternavn", parents=[]
+        )
+        with patch.object(
+            StartDyslexiaTestForm, "_search_cpr_number", return_value=[cpr_person]
+        ):
+            form = self.get_form(test_person=cpr)
+            assignment = form.save()
+            self.assertEqual(assignment.student.cpr, cpr)
 
 
 class TestConsentForm(ConsentTest):

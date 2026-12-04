@@ -76,6 +76,10 @@ openpyxl==3.1.5
 ## Export result tables as PDF
 weasyprint==70.0
 
+## Autocomplete UI for CPR lookups, etc
+django-select2==8.6.1
+
+
 # Used for testing & linting
 
 ## Parses HTML and lets us query the DOM

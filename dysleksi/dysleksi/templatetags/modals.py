@@ -24,3 +24,8 @@ def cancel_group_test_modal(takes_context=True):
 @register.inclusion_tag("dysleksi/admin/modals/cancel_individual_test.html")
 def cancel_individual_test_modal(takes_context=True):
     return get_base_context("cancel-test")
+
+
+@register.inclusion_tag("dysleksi/admin/modals/consent_required.html")
+def consent_required_modal(takes_context=True):
+    return get_base_context("consent-required-modal")  # pragma: no cover

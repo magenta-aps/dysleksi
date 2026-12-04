@@ -1,0 +1,66 @@
+{% load i18n %}
+<div class="d-flex justify-content-between">
+{% with request=assignment.consentrequest %}
+{% with response=assignment.consentrequest.response %}
+{% if response %}
+    {% if response.accepted %}
+    {# Consent request was accepted #}
+    <div class="d-flex align-items-start">
+        <div><i class="ph-fill ph-check-circle fs-5 me-1 text-success"></i></div>
+        <div>
+            {% translate "Samtykke givet" %}
+            <p class="small text-secondary">
+                {% blocktranslate trimmed with given_by=response.given_by.get_full_name given_at=response.given_at|date:"DATETIME_FORMAT" %}
+                Samtykke givet af {{ given_by }} {{ given_at }}
+                {% endblocktranslate %}
+            </p>
+        </div>
+    </div>
+    <div>
+        <a href="#" class="btn btn-outline-primary disabled" disabled>
+            <i class="ph ph-arrow-square-out"></i>
+            {% translate "Se samtykke" %}
+        </a>
+    </div>
+    {% elif not response.accepted %}
+    {# Consent request was denied #}
+    <div class="d-flex align-items-start">
+        <div><i class="ph-fill ph-x-circle fs-5 me-1 text-danger"></i></div>
+        <div>
+            {% translate "Samtykke afvist" %}
+            <p class="small text-secondary">
+                {% blocktranslate trimmed with given_by=response.given_by.get_full_name given_at=response.given_at|date:"DATETIME_FORMAT" %}
+                Samtykke afvist af {{ given_by }} {{ given_at }}
+                {% endblocktranslate %}
+            </p>
+        </div>
+    </div>
+    <div>
+        <a href="#" class="btn btn-outline-primary disabled" disabled>
+            <i class="ph ph-arrow-square-out"></i>
+            {% translate "Se samtykkeanmodning" %}
+        </a>
+    </div>
+    {% endif %}
+{% else %}
+    {# Consent request is still unanswered #}
+    <div class="d-flex align-items-start">
+        <div><i class="ph-fill ph-clock fs-5 me-1 text-secondary"></i></div>
+        <div>
+            {% translate "Afventer samtykke" %}
+            <p class="small text-secondary">
+                {% blocktranslate trimmed with sent=request.created_at|date:"DATETIME_FORMAT" %}
+                Anmodning sendt {{ sent }}
+                {% endblocktranslate %}
+            </p>
+        </div>
+    </div>
+    <div>
+        <a href="#" class="btn btn-secondary disabled" disabled>
+            {% translate "Send samtykkeanmodning igen" %}
+        </a>
+    </div>
+{% endif %}
+{% endwith %}
+{% endwith %}
+</div>

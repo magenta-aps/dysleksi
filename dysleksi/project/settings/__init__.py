@@ -21,4 +21,5 @@ include(
     "tabulex.py",
     "pitu.py",
     "eboks.py",
+    "select2.py",
 )

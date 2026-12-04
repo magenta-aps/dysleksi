@@ -5,6 +5,7 @@ import csv
 import json
 import logging
 from collections import Counter, defaultdict
+from dataclasses import asdict
 from datetime import timedelta
 from functools import cached_property, partial
 from math import ceil
@@ -14,6 +15,7 @@ from audit.view_mixins import DetailViewLogMixin, ListViewLogMixin
 from django.conf import settings
 from django.core.cache import caches
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
+from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
 from django.db.models import (
     Aggregate,
@@ -55,6 +57,7 @@ from django.views.generic import (
     UpdateView,
 )
 from django.views.generic.detail import SingleObjectMixin
+from django_select2.views import AutoResponseView
 from django_stubs_ext import StrOrPromise
 from django_tables2 import Column, SingleTableMixin, SingleTableView
 from login.view_mixins import GroupRequiredMixin, LoginRequiredMixin
@@ -67,6 +70,7 @@ from dysleksi.forms import (
     StartRoomForm,
     StatsFilterForm,
 )
+from dysleksi.mixins import CPRLookupMixin, CPRPerson
 from dysleksi.models import (
     GRADES,
     PARENTS_OR_GUARDIANS,
@@ -145,8 +149,6 @@ class UserTypeMixin(LoginRequiredMixin):
         # Find template name matching prefix and user type
         prefix = self.get_template_prefix()
         if isinstance(self.user, User):
-            if self.user.is_test_leader:
-                return [f"{prefix}/test_leader.html"]
             if self.user.is_teacher:
                 return [f"{prefix}/teacher.html"]
             if self.user.is_student:
@@ -202,6 +204,8 @@ class RootView(UserTypeMixin, NavigationMixin, TemplateView):
     def get(self, request, *args, **kwargs):
         if not self.user.is_anonymous and self.user.is_teacher:
             return redirect("dysleksi:class_list")
+        if not self.user.is_anonymous and self.user.is_test_leader:
+            return redirect("dysleksi:start_dyslexia_test")
         return super().get(request, *args, **kwargs)
 
     def get_template_prefix(self) -> str:
@@ -211,10 +215,6 @@ class RootView(UserTypeMixin, NavigationMixin, TemplateView):
         context_data = super().get_context_data(**kwargs)
         if not self.user.is_anonymous and self.user.is_student:
             context_data["student"] = self.user
-        elif not self.user.is_anonymous and self.user.is_teacher:
-            self.add_navigation_context(context_data, None, None)
-        elif not self.user.is_anonymous and self.user.is_test_leader:
-            context_data["form"] = StartDyslexiaTestForm()
         return context_data
 
 
@@ -326,23 +326,6 @@ class AssignmentView(
             return "dyslexia"
         else:
             return "individual"
-
-
-class StartDyslexiaTestView(LoginRequiredMixin, View):
-    http_method_names = ["post"]
-
-    def post(self, request, *args, **kwargs):
-        if not self.user.is_test_leader:
-            raise PermissionDenied
-        form = StartDyslexiaTestForm(request.POST)
-        if not form.is_valid():
-            return HttpResponseBadRequest()
-        assignment = TestAssignment.objects.create(
-            test=form.cleaned_data["test"],
-            teacher=self.user,
-            student=form.cleaned_data["test_person"],
-        )
-        return redirect("dysleksi:room", pk=assignment.pk)
 
 
 class WindowLockView(
@@ -747,6 +730,65 @@ class StartAssignmentView(GroupRequiredMixin, NavigationMixin, CreateView):
         if klasse is None or students.count() == klasse.students.count():
             return Student.objects.none()
         return students
+
+
+class StartDyslexiaTestView(GroupRequiredMixin, NavigationMixin, CreateView):
+    template_name = "dysleksi/lobby/start_dyslexia_test.html"
+    model = TestAssignment
+    form_class = StartDyslexiaTestForm
+    groups_required = [TEST_LEADERS]
+
+    def post(self, request, *args, **kwargs):
+        if self.user_is_permitted_via_group(request.user):
+            return super().post(request, *args, **kwargs)
+        else:
+            raise PermissionDenied()
+
+    def get_context_data(self, **kwargs):
+        context_data = super().get_context_data(**kwargs)
+        self.add_navigation_context(context_data, None, None)
+        return context_data
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["test_leader"] = self.request.user.subclass_instance()
+        return kwargs
+
+    def get_success_url(self):
+        return reverse("dysleksi:assignment_detail", kwargs={"pk": self.object.pk})
+
+    def form_valid(self, form):
+        with transaction.atomic():
+            # Implicitly sets `self.object` to the created `TestAssignment`
+            super().form_valid(form)
+            # Note: our `get_success_url` depends on `self.object` being set
+            return HttpResponseRedirect(self.get_success_url())
+
+
+class AssignmentDetailView(GroupRequiredMixin, NavigationMixin, DetailView):
+    template_name = "dysleksi/admin/test_assignment/detail.html"
+    model = TestAssignment
+    context_object_name = "assignment"
+    groups_required = [TEST_LEADERS]
+
+    def get_context_data(self, **kwargs):
+        context_data = super().get_context_data(**kwargs)
+        context_data["cpr_person"] = CPRPerson(
+            cpr=f"{self.object.student.cpr:010d}",
+            first_name=self.object.student.first_name,
+            last_name=self.object.student.last_name,
+            parents=[],
+        )
+        completed = self.object.responses.filter(
+            student=self.object.student, completed=True
+        )
+        context_data["completed"] = completed.exists()
+        if completed.exists():
+            context_data["completed_at"] = (
+                completed.latest("pk").history.latest("history_date").history_date
+            )
+        self.add_navigation_context(context_data, None, self.object)
+        return context_data
 
 
 class PaginationMixin:
@@ -2352,3 +2394,43 @@ class ConsentDone(GroupRequiredMixin, ObjectPermissionsMixin, DetailView):
             "consent_just_given", False
         )
         return context_data
+
+
+class CPRPersonJSONEncoder(DjangoJSONEncoder):
+    def default(self, obj):
+        if isinstance(obj, CPRPerson):
+            return asdict(obj)
+        return super().default(obj)  # pragma: no cover
+
+
+class Select2CPRSearchView(GroupRequiredMixin, CPRLookupMixin, AutoResponseView):
+    groups_required = [TEST_LEADERS]
+
+    def get(self, request, *args, **kwargs):
+        if self.user_is_permitted_via_group(request.user):
+            term = request.GET.get("term")
+            # Return JSON response on the form described here:
+            # `https://django-select2.readthedocs.io/en/stable/django_select2.html
+            # #django_select2.views.AutoResponseView.get`.
+            results = [
+                {
+                    "text": f"{result.name} ({result.cpr})",
+                    "id": result.cpr,
+                    "parents": result.parents,
+                    "dob": result.dob,
+                    "consent_required": result.consent_required,
+                    "class": result.klasse,
+                    "institution": result.institution,
+                    "municipality": result.municipality,
+                }
+                for result in self._search(term)
+            ]
+            return JsonResponse(
+                {
+                    "results": results[:20],
+                    "more": False,
+                },
+                encoder=CPRPersonJSONEncoder,
+            )
+        else:
+            raise PermissionDenied()
