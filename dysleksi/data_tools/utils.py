@@ -92,7 +92,7 @@ def update_or_create_wordreading_1_test(
             "answer_time_data_breakdown", [(None, 2), (2, 4), (4, 6)]
         )
         part.set_data_breakdown_ranges(
-            "wordlength_data_breakdown", [(3, 4), (5, 6), (7, 8), (9, 11), (12, 15)]
+            "wordlength_data_breakdown", [(3, 3), (4, 4), (5, 5), (6, 6), (7, 7)]
         )
     test.parts.add(part)
 
