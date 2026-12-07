@@ -876,8 +876,8 @@ class ConsentTest(DyslexiaTest):
             username="TestPerson",
             first_name="Test",
             last_name="Person",
-            cpr="0222222226",
-            uniid="0222222226",
+            cpr="0202224444",
+            uniid="0202224444",
         )
         cls.parent_or_guardian, _ = ParentOrGuardian.objects.get_or_create(
             username="ParentOrGuardian",
@@ -889,8 +889,11 @@ class ConsentTest(DyslexiaTest):
             first_name="Other Parent",
             last_name="Or Guardian",
         )
+        cls.child_assignment = TestAssignment.objects.create(
+            test=cls.child_test, teacher=cls.test_leader, student=cls.test_person
+        )
         cls.consent_request, _ = ConsentRequest.objects.get_or_create(
-            assignment=cls.assignment,
+            assignment=cls.child_assignment,
             requested_by=cls.test_leader,
             test_person=cls.test_person,
         )

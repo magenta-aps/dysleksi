@@ -1185,8 +1185,34 @@ class TestStartDyslexiaTestView(DyslexiaTest):
                     self.setup_view(StartDyslexiaTestView, user)
 
 
-class TestAssignmentDetailView(DyslexiaTest):
-    def test_get_context_data(self):
+class TestAssignmentDetailView(ConsentTest):
+    def test_get_context_data_consent_required(self):
+        for accepted in (None, False, True):
+            with self.subTest(accepted=accepted):
+                # Arrange
+                if accepted in (False, True):
+                    response, _ = ConsentResponse.objects.update_or_create(
+                        request=self.consent_request,
+                        defaults={
+                            "accepted": accepted,
+                            "given_by": self.parent_or_guardian,
+                        },
+                    )
+                # Act
+                view = self.setup_view(
+                    AssignmentDetailView, self.test_leader, pk=self.child_assignment.pk
+                )
+                context_data = view.get_context_data()
+                # Assert
+                self.assertIn("cpr_person", context_data)
+                self.assertTrue(context_data["cpr_person"].consent_required)
+                self.assertIn("consent_url", context_data)
+                if accepted is None:
+                    self.assertFalse(context_data["can_start"])
+                else:
+                    self.assertEqual(context_data["can_start"], accepted)
+
+    def test_get_context_data_completed(self):
         for completed in (False, True):
             with self.subTest(completed=completed):
                 # Arrange
@@ -2861,7 +2887,7 @@ class TestSelect2CPRSearchView(DyslexiaTest):
                         "text": "Voksen Voksensen (0101012222)",
                         "parents": [
                             {
-                                "cpr": "0202751111",
+                                "cpr": "0101221111",
                                 "first_name": "Forælder 1",
                                 "last_name": "Navnsen",
                                 "parents": [],

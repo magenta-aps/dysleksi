@@ -28,23 +28,25 @@
     <div class="col-9">
         <div class="detail card">
             <div class="card-header d-flex align-items-center justify-content-between">
-                {% with accepted=assignment.consentrequest.response.accepted %}
                 <h3 class="mt-2">
+                {% if cpr_person.consent_required %}
                     {% if not assignment.consentrequest.response %}
                     {% translate "Afventer forældresamtykke" %}
-                    {% elif accepted %}
+                    {% elif assignment.consentrequest.response.accepted %}
                     {% translate "Klar til at starte" %}
-                    {% elif not accepted %}
+                    {% elif not assignment.consentrequest.response.accepted %}
                     {% translate "Samtykke ikke givet - testen kan ikke startes" %}
                     {% endif %}
+                {% else %}
+                    {% translate "Klar til at starte" %}
+                {% endif %}
                 </h3>
                 <a href="{% url 'dysleksi:room' pk=assignment.pk %}"
-                   class="btn btn-primary {% if not accepted %}disabled{% endif %}"
-                   {% if not accepted %}disabled{% endif %}>
+                   class="btn btn-primary {% if not can_start %}disabled{% endif %}"
+                   {% if not can_start %}disabled{% endif %}>
                     {% translate "Start test" %}
                     <i class="ph-fill ph-play"></i>
                 </a>
-                {% endwith %}
             </div>
             <div class="card-body">
                 <div class="table-container">
@@ -72,6 +74,7 @@
                             <td>{% translate "Kommune:" %}</td>
                             <td>{{ assignment.student.municipality }}</td>
                         </tr>
+                        {% if cpr_person.consent_required %}
                         <tr>
                             <td>{% translate "Forældre/værger:" %}</td>
                             <td>
@@ -81,18 +84,27 @@
                                 {% endfor %}
                             </td>
                         </tr>
+                        {% endif %}
                         <tr>
                             <td>{% translate "Oprettet:" %}</td>
                             <td>{{ assignment.created|date:"DATETIME_FORMAT" }}</td>
                         </tr>
+                        {% if cpr_person.consent_required %}
                         <tr>
                             <td>{% translate "Samtykke:" %}</td>
                             <td>{% consent_history assignment %}</td>
                         </tr>
+                        {% endif %}
                         {% if completed %}
                         <tr>
                             <td>{% translate "Gennemført:" %}</td>
                             <td>{{ completed_at|date:"DATETIME_FORMAT" }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if consent_url %}
+                        <tr>
+                            <td>Samtykke-URL (til forældre/værge)</td>
+                            <td><a href="{{ consent_url }}" target="_blank">{{ consent_url }}</a>
                         </tr>
                         {% endif %}
                     </table>

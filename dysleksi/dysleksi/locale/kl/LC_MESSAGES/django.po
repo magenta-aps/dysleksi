@@ -1056,6 +1056,45 @@ msgstr "Klassit"
 msgid "Enkelte elever"
 msgstr ""
 
+#: dysleksi/templates/dysleksi/admin/templatetags/consent_history.html
+msgid "Samtykke givet"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/templatetags/consent_history.html
+#, python-format
+msgid "Samtykke givet af %(given_by)s %(given_at)s"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/templatetags/consent_history.html
+msgid "Se samtykke"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/templatetags/consent_history.html
+msgid "Samtykke afvist"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/templatetags/consent_history.html
+#, python-format
+msgid "Samtykke afvist af %(given_by)s %(given_at)s"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/templatetags/consent_history.html
+msgid "Se samtykkeanmodning"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/templatetags/consent_history.html
+msgid "Afventer samtykke"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/templatetags/consent_history.html
+#, python-format
+msgid "Anmodning sendt %(sent)s"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/templatetags/consent_history.html
+msgid "Send samtykkeanmodning igen"
+msgstr ""
+
 #: dysleksi/templates/dysleksi/admin/templatetags/details_popup.html
 #: dysleksi/templates/dysleksi/admin/test_responses/group/footer.html
 msgid "Se detaljer"
@@ -1107,6 +1146,18 @@ msgid "%(test)s for %(person)s"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+msgid "Afventer forældresamtykke"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+msgid "Klar til at starte"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+msgid "Samtykke ikke givet - testen kan ikke startes"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
 msgid "Start test"
 msgstr ""
 
@@ -1132,6 +1183,10 @@ msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
 msgid "Samtykke:"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+msgid "Gennemført:"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/test_assignment/detail_dyslexia.html
