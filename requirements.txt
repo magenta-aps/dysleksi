@@ -153,7 +153,7 @@ ujson==6.1.0
 urllib3==2.8.0
 webencodings==0.6.1
 xmlschema==2.5.1
-xmltodict==1.0.6
+xmltodict==1.1.0
 zope.interface==8.7
 websockets==17.4
 zopfli==0.4.3
