@@ -35,6 +35,7 @@ from dysleksi.models import (
     TestPart,
     TestPerson,
     TestType,
+    User,
 )
 
 logger = logging.getLogger(__name__)
@@ -410,19 +411,35 @@ class StartDyslexiaTestForm(DynamicFormMixin, CPRLookupMixin, forms.ModelForm):
             test_person, created = TestPerson.objects.update_or_create(
                 student_ptr=student, defaults=defaults
             )
+        self.instance.student = test_person
+        logger.info("%s %r", "created" if created else "updated", test_person)
 
         # Create or update `ParentOrGuardian`
         parents = []
         for p in cpr_person.parents:
-            parent, created = ParentOrGuardian.objects.update_or_create(
-                cpr=p.cpr,
-                username=p.cpr,
-                defaults={"first_name": p.first_name, "last_name": p.last_name},
-            )
-            parents.append(parent)
+            try:
+                parent = ParentOrGuardian.objects.get(cpr=p.cpr)
+            except ParentOrGuardian.DoesNotExist:
+                parent, created = ParentOrGuardian.objects.update_or_create(
+                    username=p.cpr,
+                    defaults={
+                        "cpr": p.cpr,
+                        "first_name": p.first_name,
+                        "last_name": p.last_name,
+                    },
+                )
+            else:
+                parent, created = ParentOrGuardian.objects.update_or_create(
+                    user_ptr=User.objects.get(cpr=p.cpr),
+                    defaults={
+                        "cpr": p.cpr,
+                        "username": p.cpr,
+                        "first_name": p.first_name,
+                        "last_name": p.last_name,
+                    },
+                )
 
-        self.instance.student = test_person
-        logger.info("%s %r", "created" if created else "updated", test_person)
+            parents.append(parent)
 
         if test_person.requires_consent_for(self.instance.test):
             assignment = super().save(commit=commit)

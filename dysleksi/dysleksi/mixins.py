@@ -92,7 +92,11 @@ class CPRLookupMixin:
 
     _mock_parents = [
         CPRPerson(
-            cpr="0202751111", first_name="Forælder 1", last_name="Navnsen", parents=[]
+            # CPR matches `parent_or_guardian@dys.gl` OIDC login (see `users.json`)
+            cpr="0101221111",
+            first_name="Forælder 1",
+            last_name="Navnsen",
+            parents=[],
         ),
         CPRPerson(
             cpr="0202751112", first_name="Forælder 2", last_name="Navnsen", parents=[]

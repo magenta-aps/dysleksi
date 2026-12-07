@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Set, Tuple
 
 from audit.view_mixins import DetailViewLogMixin, ListViewLogMixin
 from django.conf import settings
+from django.contrib.auth import logout
 from django.core.cache import caches
 from django.core.exceptions import ImproperlyConfigured, PermissionDenied
 from django.core.serializers.json import DjangoJSONEncoder
@@ -773,12 +774,14 @@ class AssignmentDetailView(GroupRequiredMixin, NavigationMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context_data = super().get_context_data(**kwargs)
-        context_data["cpr_person"] = CPRPerson(
+
+        context_data["cpr_person"] = cpr_person = CPRPerson(
             cpr=f"{self.object.student.cpr:010d}",
             first_name=self.object.student.first_name,
             last_name=self.object.student.last_name,
             parents=[],
         )
+
         completed = self.object.responses.filter(
             student=self.object.student, completed=True
         )
@@ -787,6 +790,25 @@ class AssignmentDetailView(GroupRequiredMixin, NavigationMixin, DetailView):
             context_data["completed_at"] = (
                 completed.latest("pk").history.latest("history_date").history_date
             )
+
+        # If consent is required, add the URL that parent or guardian need to visit
+        # to the page shown to the test leader (for testing purposes.)
+        consent_request = getattr(self.object, "consentrequest", None)
+        if cpr_person.consent_required and consent_request is not None:
+            context_data["consent_url"] = self.request.build_absolute_uri(
+                reverse("dysleksi:consent_start", kwargs={"pk": consent_request.pk})
+            )
+
+        # Determine if test leader can start this test at this moment
+        if cpr_person.consent_required and consent_request is not None:
+            response = getattr(consent_request, "response", None)
+            if response is None:
+                context_data["can_start"] = False
+            else:
+                context_data["can_start"] = response.accepted
+        else:
+            context_data["can_start"] = True
+
         self.add_navigation_context(context_data, None, self.object)
         return context_data
 
@@ -2330,6 +2352,9 @@ class ConsentStart(DetailView):
     model = ConsentRequest
 
     def get(self, request, *args, **kwargs):
+        # End any previous login/session, in case user is logged in under a different
+        # identity.
+        logout(request)
         # Store "return URL" in session. This is read by
         # `login.views.DysleksiOIDCAuthenticationCallbackView` upon a successful login
         # using OIDC (MitID.)
