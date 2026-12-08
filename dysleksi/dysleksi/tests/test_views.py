@@ -2923,7 +2923,7 @@ class TestSelect2CPRSearchView(DyslexiaTest):
         view = self.setup_view(
             Select2CPRSearchView,
             self.test_leader,
-            query_params={"term": self.adult.cpr},
+            query_params={"term": str(self.adult.cpr)},
         )
         self.assertIsInstance(view.response, JsonResponse)
         self.assertDictEqual(
@@ -2931,8 +2931,8 @@ class TestSelect2CPRSearchView(DyslexiaTest):
             {
                 "results": [
                     {
-                        "id": "0101012222",
-                        "text": "Voksen Voksensen (0101012222)",
+                        "id": "1101012222",
+                        "text": "Voksen Voksensen (1101012222)",
                         "parents": [
                             {
                                 "cpr": "0101221111",
@@ -2947,7 +2947,7 @@ class TestSelect2CPRSearchView(DyslexiaTest):
                                 "parents": [],
                             },
                         ],
-                        "dob": "01.01.1901",
+                        "dob": "11.01.1901",
                         "consent_required": False,
                         "class": None,
                         "institution": None,

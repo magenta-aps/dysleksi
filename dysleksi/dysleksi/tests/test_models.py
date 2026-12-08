@@ -50,7 +50,7 @@ from dysleksi.models import (
     TestResponse,
     User,
 )
-from dysleksi.tests.base import DysleksiTest, ResponseTest
+from dysleksi.tests.base import ConsentTest, DysleksiTest, ResponseTest
 
 
 class TestUser(DysleksiTest):
@@ -770,6 +770,29 @@ class TestTestAssignment(ResponseTest):
     def test_created_property(self):
         self.assertIsNotNone(self.test_assignment_student.created)
         self.assertIsNotNone(self.test_assignment_class.created)
+
+
+class TestTestAssignmentConsent(ConsentTest):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.anon_test_person = cls.create_test_person(
+            "anon", first_name="Anon", last_name="Anonsen", cpr=None
+        )
+        cls.anon_assignment = TestAssignment.objects.create(
+            test=cls.child_test, teacher=cls.test_leader, student=cls.anon_test_person
+        )
+
+    def test_can_start(self):
+        with self.subTest(case="adult"):
+            # Adult test person requires no consent
+            self.assertTrue(self.assignment.can_start)
+        with self.subTest(case="child"):
+            # Child test person requires consent
+            self.assertFalse(self.child_assignment.can_start)
+        with self.subTest(case="anon"):
+            # Test person without CPR can start
+            self.assertTrue(self.anon_assignment.can_start)
 
 
 class TestTestResponse(ResponseTest):

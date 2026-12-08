@@ -1102,27 +1102,32 @@ class TestAssignment(PermissionsMixin, models.Model):
 
     @cached_property
     def can_start(self) -> bool:
+        from dysleksi.mixins import CPRPerson
+
         if self.test.test_type == TestType.DYSLEXIA and self.student is not None:
             # Determine if test leader can start this test.
             # If test person is not yet 18 years old, this requires an accepted consent
             # request/response.
-            from dysleksi.mixins import CPRPerson
-
-            cpr_person = CPRPerson(
-                cpr=f"{self.student.cpr:010d}",  # type: ignore[union-attr]
-                first_name=self.student.first_name,  # type: ignore[union-attr]
-                last_name=self.student.last_name,  # type: ignore[union-attr]
-                parents=[],
-            )
-            consent_request = getattr(self, "consentrequest", None)
-            if cpr_person.consent_required and consent_request is not None:
-                response = getattr(consent_request, "response", None)
-                if response is None:
-                    return False
-                else:
-                    return response.accepted
-            else:
+            try:
+                cpr_formatted = f"{self.student.cpr:010d}"  # type: ignore[union-attr]
+            except (TypeError, ValueError):
                 return True
+            else:
+                cpr_person = CPRPerson(
+                    cpr=cpr_formatted,
+                    first_name=self.student.first_name,  # type: ignore[union-attr]
+                    last_name=self.student.last_name,  # type: ignore[union-attr]
+                    parents=[],
+                )
+                consent_request = getattr(self, "consentrequest", None)
+                if cpr_person.consent_required and consent_request is not None:
+                    response = getattr(consent_request, "response", None)
+                    if response is None:
+                        return False
+                    else:
+                        return response.accepted
+                else:
+                    return True
         else:
             # Non-dyslexia test assignment can always be started
             return True  # pragma: no cover

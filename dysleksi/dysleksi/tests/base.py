@@ -842,10 +842,10 @@ class DyslexiaTest(DysleksiTest):
         super().setUpTestData()
         cls.test_leader = cls.create_test_leader("testleder")
         cls.adult = cls.create_test_person(
-            "voksen", first_name="Voksen", last_name="Voksensen", cpr="0101012222"
+            "voksen", first_name="Voksen", last_name="Voksensen", cpr=1101012222
         )
         cls.child = cls.create_test_person(
-            "barn", first_name="Barn", last_name="Barnsen", cpr="0202023333"
+            "barn", first_name="Barn", last_name="Barnsen", cpr=1202023333
         )
         cls.adult_test = Test.objects.create(
             name=DYSLEXIA_TEST_ADULT, test_type=TestType.DYSLEXIA
@@ -876,8 +876,8 @@ class ConsentTest(DyslexiaTest):
             username="TestPerson",
             first_name="Test",
             last_name="Person",
-            cpr="0202224444",
-            uniid="0202224444",
+            cpr=1202224444,
+            uniid="1202224444",
         )
         cls.parent_or_guardian, _ = ParentOrGuardian.objects.get_or_create(
             username="ParentOrGuardian",
