@@ -237,12 +237,6 @@
                 "action": "playSound",
                 "resource": "resources/Enhanced L300-L309/L308.mp3",
                 "delayAfter": 750
-            },
-            // Er det et ord?
-            {
-                "action": "playSound",
-                "resource": "resources/Enhanced L001-L014/L013.mp3",
-                "delayAfter": 0
             }
         ],
         "continue_when_instruction_is_complete": false
@@ -263,12 +257,6 @@
                 "action": "playSound",
                 "resource": "resources/Enhanced L300-L309/L309.mp3",
                 "delayAfter": 750
-            },
-            // Er det et ord?
-            {
-                "action": "playSound",
-                "resource": "resources/Enhanced L001-L014/L013.mp3",
-                "delayAfter": 0
             }
         ],
         "continue_when_instruction_is_complete": false
