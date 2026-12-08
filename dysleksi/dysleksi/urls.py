@@ -18,6 +18,7 @@ from dysleksi.views import (
     ConsentConfirm,
     ConsentDone,
     ConsentStart,
+    DyslexiaTestAssignmentListView,
     MessageStorageView,
     PartResponseView,
     QuestionResponseAnswerSoundDetail,
@@ -46,6 +47,11 @@ urlpatterns: list[URLResolver | URLPattern] = [
     ),
     path(
         "assignment/dyslexia/",
+        DyslexiaTestAssignmentListView.as_view(),
+        name="dyslexia_assignment_list",
+    ),
+    path(
+        "assignment/dyslexia/create/",
         StartDyslexiaTestView.as_view(),
         name="start_dyslexia_test",
     ),

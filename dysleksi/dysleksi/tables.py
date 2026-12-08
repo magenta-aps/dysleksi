@@ -177,6 +177,52 @@ class TestAssignmentTable(Table):
 class DyslexiaTestAssignmentTable(Table):
     class Meta:
         model = TestAssignment
+        fields: list[str] = []
+
+    name = tables.Column(
+        accessor=A("student__get_full_name"),
+        verbose_name=_("Testperson"),
+        linkify=lambda record: reverse(
+            "dysleksi:assignment_detail",
+            kwargs={"pk": record.pk},
+        ),
+        order_by=[
+            "student__first_name",
+            "student__last_name",
+        ],
+    )
+
+    cpr = tables.Column(
+        accessor=A("student__cpr_formatted"),
+        verbose_name=_("CPR-nummer"),
+        order_by=["student__cpr"],
+    )
+
+    created = DateTimeColumn(
+        verbose_name=_("Oprettet"),
+        format="DATE_FORMAT",
+        orderable=False,
+    )
+
+    status = TemplateColumn(
+        template_name=(
+            "dysleksi/admin/table_columns/dyslexia_test_assignment_status.html"
+        ),
+        verbose_name=_("Teststatus"),
+        extra_context={"TestAssignmentStatus": TestAssignmentStatus},
+    )
+
+    actions = TemplateColumn(
+        template_name="dysleksi/admin/table_columns/dyslexia_test_actions.html",
+        verbose_name=_("Handlinger"),
+        extra_context={"TestAssignmentStatus": TestAssignmentStatus},
+        orderable=False,
+    )
+
+
+class DyslexiaTestAssignmentResultTable(Table):
+    class Meta:
+        model = TestAssignment
         fields: List[str] = []
         orderable = False
 

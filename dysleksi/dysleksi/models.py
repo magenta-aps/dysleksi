@@ -238,6 +238,13 @@ class User(AbstractUser):
     def is_parent_or_guardian(self):
         return self.has_group(PARENTS_OR_GUARDIANS)
 
+    @cached_property
+    def cpr_formatted(self) -> str | None:
+        if self.cpr:
+            return f"{self.cpr:010d}"
+        else:
+            return None
+
     def __str__(self) -> str:
         return (
             f"{' '.join(filter(None, [self.first_name, self.last_name]))} "
@@ -1075,6 +1082,33 @@ class TestAssignment(PermissionsMixin, models.Model):
     @cached_property
     def created(self):
         return self.history.earliest("history_date").history_date
+
+    @cached_property
+    def can_start(self) -> bool:
+        if self.test.test_type == TestType.DYSLEXIA and self.student is not None:
+            # Determine if test leader can start this test.
+            # If test person is not yet 18 years old, this requires an accepted consent
+            # request/response.
+            from dysleksi.mixins import CPRPerson
+
+            cpr_person = CPRPerson(
+                cpr=f"{self.student.cpr:010d}",  # type: ignore[union-attr]
+                first_name=self.student.first_name,  # type: ignore[union-attr]
+                last_name=self.student.last_name,  # type: ignore[union-attr]
+                parents=[],
+            )
+            consent_request = getattr(self, "consentrequest", None)
+            if cpr_person.consent_required and consent_request is not None:
+                response = getattr(consent_request, "response", None)
+                if response is None:
+                    return False
+                else:
+                    return response.accepted
+            else:
+                return True
+        else:
+            # Non-dyslexia test assignment can always be started
+            return True  # pragma: no cover
 
 
 class TestPartResultsBreakdownRange(models.Model):

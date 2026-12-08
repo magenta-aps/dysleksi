@@ -89,6 +89,7 @@ msgid "Planlæg"
 msgstr ""
 
 #: dysleksi/forms.py
+#: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_test_actions.html
 #: dysleksi/templates/dysleksi/admin/table_columns/test_assignment_actions.html
 msgid "Start"
 msgstr ""
@@ -207,15 +208,18 @@ msgid "Planlagt"
 msgstr ""
 
 #: dysleksi/models.py
+#: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_test_assignment_status.html
 #: dysleksi/templates/dysleksi/admin/test_assignment/detail_group.html
 msgid "I gang"
 msgstr ""
 
 #: dysleksi/models.py
+#: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_test_assignment_status.html
 msgid "Gennemført"
 msgstr ""
 
 #: dysleksi/models.py
+#: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_test_assignment_status.html
 msgid "Afbrudt"
 msgstr ""
 
@@ -410,6 +414,15 @@ msgid "Testperson"
 msgstr ""
 
 #: dysleksi/tables.py
+msgid "CPR-nummer"
+msgstr ""
+
+#: dysleksi/tables.py
+#: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_test_assignment_status.html
+msgid "Oprettet"
+msgstr ""
+
+#: dysleksi/tables.py
 msgid "Startet"
 msgstr ""
 
@@ -572,18 +585,21 @@ msgid "Luk"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/base.html
-#: dysleksi/templates/dysleksi/admin/test_assignment/detail_dyslexia.html
-msgid "Tildel test"
+#: dysleksi/templates/dysleksi/admin/class/list.html
+#: dysleksi/templates/dysleksi/admin/test_assignment/list_dyslexia.html
+#: dysleksi/templates/dysleksi/lobby/start_dyslexia_test.html
+msgid "Opret test"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/base.html
-#: dysleksi/templates/dysleksi/admin/part_response/group/detail.html
-#: dysleksi/templates/dysleksi/admin/part_responses/group/list.html
-#: dysleksi/templates/dysleksi/admin/test_assignment/detail_individual.html
-#: dysleksi/templates/dysleksi/admin/test_assignment/result_list.html
-#: dysleksi/templates/dysleksi/admin/test_response/detail.html
-#: dysleksi/templates/dysleksi/admin/test_responses/group/list.html
-msgid "Resultater"
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
+#: dysleksi/templates/dysleksi/admin/test_assignment/list.html
+#: dysleksi/templates/dysleksi/admin/test_assignment/list_dyslexia.html
+msgid "Testoversigt"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/base.html
+msgid "Testrapport"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/base.html
@@ -606,9 +622,13 @@ msgid "Klasse %(class_name)s"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/base.html
-#: dysleksi/templates/dysleksi/admin/test_assignment/detail.html
-#: dysleksi/templates/dysleksi/admin/test_assignment/list.html
-msgid "Testoversigt"
+#: dysleksi/templates/dysleksi/admin/part_response/group/detail.html
+#: dysleksi/templates/dysleksi/admin/part_responses/group/list.html
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail_individual.html
+#: dysleksi/templates/dysleksi/admin/test_assignment/result_list.html
+#: dysleksi/templates/dysleksi/admin/test_response/detail.html
+#: dysleksi/templates/dysleksi/admin/test_responses/group/list.html
+msgid "Resultater"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/base.html
@@ -683,11 +703,6 @@ msgstr ""
 #: dysleksi/templates/dysleksi/admin/class/detail.html
 #, python-format
 msgid "Planlagt %(start|date:\"SHORT_DATE_FORMAT\")s"
-msgstr ""
-
-#: dysleksi/templates/dysleksi/admin/class/list.html
-#: dysleksi/templates/dysleksi/lobby/start_dyslexia_test.html
-msgid "Opret test"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/class/students_table.html
@@ -1039,7 +1054,7 @@ msgid "Se testoversigt"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_test_actions.html
-msgid "Åbn"
+msgid "Genoptag"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/table_columns/test_assignment_actions.html
@@ -1190,6 +1205,10 @@ msgid "Gennemført:"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/test_assignment/detail_dyslexia.html
+msgid "Tildel test"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail_dyslexia.html
 msgid "Note"
 msgstr ""
 
@@ -1294,6 +1313,10 @@ msgstr ""
 #: dysleksi/templates/dysleksi/admin/test_assignment/list.html
 #, python-format
 msgid "Testoversigt for %(class_name)s"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/list_dyslexia.html
+msgid "Testoversigt - ordblindetest"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/test_response/detail.html

@@ -66,6 +66,7 @@ from dysleksi.views import (
     ConsentConfirm,
     ConsentDone,
     ConsentStart,
+    DyslexiaTestAssignmentListView,
     PaginationMixin,
     PartResponseView,
     QuestionResponseAnswerSoundDetail,
@@ -93,7 +94,7 @@ class TestRootView(DyslexiaTest):
     def test_get_redirects(self):
         cases: list[tuple[User, str]] = [
             (self.teacher, "dysleksi:class_list"),
-            (self.test_leader, "dysleksi:start_dyslexia_test"),
+            (self.test_leader, "dysleksi:dyslexia_assignment_list"),
         ]
         for user, urlname in cases:
             with self.subTest(user=user, urlname=urlname):
@@ -701,6 +702,31 @@ class TestTestAssignmentListView(ResponseTest):
         return reverse("dysleksi:class_assignment_list", kwargs=kwargs)
 
 
+class TestDyslexiaTestAssignmentListView(DyslexiaTest):
+    url = reverse("dysleksi:dyslexia_assignment_list")
+
+    def test_test_leader_view(self):
+        view = self.setup_view(DyslexiaTestAssignmentListView, self.test_leader)
+        expected_objs = TestAssignment.objects.filter(
+            test__test_type=TestType.DYSLEXIA,
+            teacher=self.test_leader,
+        )
+        self.assertQuerySetEqual(
+            view.get_context_data()["object_list"], expected_objs, ordered=False
+        )
+        self.client.force_login(self.test_leader)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertQuerySetEqual(
+            response.context_data["object_list"], expected_objs, ordered=False
+        )
+
+    def test_student_view(self):
+        self.client.force_login(self.student1)
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 403)
+
+
 class TestStatsView(DysleksiTest):
 
     url = reverse("dysleksi:stats")
@@ -1208,9 +1234,9 @@ class TestAssignmentDetailView(ConsentTest):
                 self.assertTrue(context_data["cpr_person"].consent_required)
                 self.assertIn("consent_url", context_data)
                 if accepted is None:
-                    self.assertFalse(context_data["can_start"])
+                    self.assertFalse(context_data["assignment"].can_start)
                 else:
-                    self.assertEqual(context_data["can_start"], accepted)
+                    self.assertEqual(context_data["assignment"].can_start, accepted)
 
     def test_get_context_data_completed(self):
         for completed in (False, True):
