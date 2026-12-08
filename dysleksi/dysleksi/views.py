@@ -1147,7 +1147,7 @@ class AssignmentResultListView(TestAssignmentListView):
         qs = super().get_queryset().select_related("student", "test")
         if self.user.is_test_leader:
             # A test leader may open an unfinished dyslexia test again
-            return qs
+            return qs.annotate_result_status()
         return qs.filter_finished()
 
     def get_context_data(self, **kwargs):

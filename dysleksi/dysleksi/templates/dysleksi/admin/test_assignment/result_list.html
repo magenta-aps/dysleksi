@@ -7,8 +7,13 @@
 <div class="row">
     <div class="col-6">
         <h5 class="mt-2 mb-4">
+            {% if request.user.is_teacher %}
             <i class="ph ph-list-bullets fs-5"></i>
             {% translate 'Resultater' %}
+            {% elif request.user.is_test_leader %}
+            <i class="ph ph-chart-bar fs-5"></i>
+            {% translate 'Testrapport' %}
+            {% endif %}
         </h5>
     </div>
 </div>
