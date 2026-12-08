@@ -96,7 +96,10 @@ class Command(BaseCommand):
                     student.classes.order_by("?").first().teachers.order_by("?").first()
                 )
             assignment, _ = TestAssignment.objects.get_or_create(
-                test=test, student=student, teacher=teacher
+                test=test,
+                student=student,
+                teacher=teacher,
+                defaults={"completed_date_time": timezone.now()},
             )
             students = Student.objects.filter(pk=student_pk)
 

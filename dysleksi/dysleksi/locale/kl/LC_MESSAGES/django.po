@@ -126,7 +126,7 @@ msgstr ""
 msgid "Søg efter navn eller CPR-nummer"
 msgstr ""
 
-#: dysleksi/forms.py dysleksi/tables.py
+#: dysleksi/forms.py
 msgid "Test"
 msgstr ""
 
@@ -213,7 +213,7 @@ msgstr ""
 msgid "I gang"
 msgstr ""
 
-#: dysleksi/models.py
+#: dysleksi/models.py dysleksi/tables.py
 #: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_test_assignment_status.html
 msgid "Gennemført"
 msgstr ""
@@ -229,6 +229,14 @@ msgstr ""
 
 #: dysleksi/models.py
 msgid "Åben"
+msgstr ""
+
+#: dysleksi/models.py
+msgid "Godkendt"
+msgstr ""
+
+#: dysleksi/models.py
+msgid "Afvist"
 msgstr ""
 
 #: dysleksi/models.py
@@ -423,7 +431,7 @@ msgid "Oprettet"
 msgstr ""
 
 #: dysleksi/tables.py
-msgid "Startet"
+msgid "Resultatstatus"
 msgstr ""
 
 #: dysleksi/tables.py
@@ -599,6 +607,7 @@ msgid "Testoversigt"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/base.html
+#: dysleksi/templates/dysleksi/admin/test_assignment/result_list.html
 msgid "Testrapport"
 msgstr ""
 
@@ -689,6 +698,7 @@ msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/class/detail.html
 #: dysleksi/templates/dysleksi/admin/student/detail.html
+#: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_result_actions.html
 #: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_test_actions.html
 #: dysleksi/templates/dysleksi/admin/table_columns/test_assignment_actions.html
 #: dysleksi/templates/dysleksi/admin/test_assignment/detail_group.html

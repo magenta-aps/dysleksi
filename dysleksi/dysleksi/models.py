@@ -167,6 +167,11 @@ class ClassTestStatus(TextChoices):
     LOCKED = "locked", _("Gennemført")
 
 
+class TestResultStatus(TextChoices):
+    APPROVED = "approved", _("Godkendt")
+    REJECTED = "rejected", _("Afvist")
+
+
 class User(AbstractUser):
     history = HistoricalRecords()
 
@@ -943,6 +948,9 @@ class TestAssignmentQuerySet(PermissionsQuerySet):
             ),
         )
 
+    def annotate_result_status(self):
+        return self.annotate(result_status=Value(TestResultStatus.APPROVED))
+
     def filter_finished(self):
         return self.filter(
             status__in=[TestAssignmentStatus.COMPLETED, TestAssignmentStatus.CANCELLED]
@@ -1015,6 +1023,12 @@ class TestAssignment(PermissionsMixin, models.Model):
         null=True,
     )
 
+    completed_date_time = models.DateTimeField(
+        blank=True,
+        null=True,
+    )
+    """When was this test assignment completed?"""
+
     name = models.CharField(
         max_length=200,
         blank=True,
@@ -1060,6 +1074,9 @@ class TestAssignment(PermissionsMixin, models.Model):
             TestResponse.objects.get_or_create(assignment=self, student=student)
 
         self.responses.filter(completed=False).update(completed=True, cancelled=True)
+
+        self.completed_date_time = timezone.now()
+        self.save(update_fields=["completed_date_time"])
 
     def __str__(self) -> str:
         assignee = self.student or self.klasse

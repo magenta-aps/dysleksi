@@ -1,0 +1,16 @@
+{% load i18n %}
+{% with record.result_status|label_from_choices:TestResultStatus as status %}
+<span class="d-flex align-items-center">
+    {% if record.result_status == TestResultStatus.APPROVED %}
+    <span class="d-flex align-items-center text-success">
+        <i class="ph-fill ph-check-circle fs-5 me-1"></i>
+        {{ status }}
+    </span>
+    {% elif record.result_status == TestResultStatus.REJECTED %}
+    <span class="d-flex align-items-center text-danger">
+        <i class="ph-fill ph-x-circle fs-5 me-1"></i>
+        {{ status }}
+    </span>
+    {% endif %}
+</span>
+{% endwith %}

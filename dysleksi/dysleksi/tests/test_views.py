@@ -48,10 +48,16 @@ from dysleksi.models import (
     TestPart,
     TestQuestion,
     TestResponse,
+    TestResultStatus,
     TestType,
     User,
 )
-from dysleksi.tables import PartResultTable, StudentTestResponseTable, TestResultTable
+from dysleksi.tables import (
+    DyslexiaTestAssignmentResultTable,
+    PartResultTable,
+    StudentTestResponseTable,
+    TestResultTable,
+)
 from dysleksi.tests.base import ConsentTest, DysleksiTest, DyslexiaTest, ResponseTest
 from dysleksi.views import (
     AssignmentDetailView,
@@ -888,6 +894,22 @@ class TestAssignmentResultListView(DysleksiTest):
         context_data = view.get_context_data()
         self.assertIsNone(context_data["current_class"])
         self.assertIsNone(context_data["current_assignment"])
+
+
+class TestDyslexiaAssignmentResultListView(DyslexiaTest):
+    def test_get_queryset(self):
+        view = self.setup_view(AssignmentResultListView, self.test_leader)
+        self.assertQuerySetEqual(
+            view.get_queryset(),
+            [(TestType.DYSLEXIA, TestResultStatus.APPROVED)],
+            transform=lambda obj: (obj.test.test_type, obj.result_status),
+            ordered=False,
+        )
+
+    def test_get_table_class(self):
+        view = self.setup_view(AssignmentResultListView, self.test_leader)
+        table_class = view.get_table_class()
+        self.assertEqual(table_class, DyslexiaTestAssignmentResultTable)
 
 
 class TestStartRoomView(DysleksiTest):

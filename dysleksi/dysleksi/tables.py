@@ -23,6 +23,7 @@ from dysleksi.models import (
     TestAssignment,
     TestAssignmentStatus,
     TestPart,
+    TestResultStatus,
     TestType,
 )
 from dysleksi.utils import format_time
@@ -220,37 +221,25 @@ class DyslexiaTestAssignmentTable(Table):
     )
 
 
-class DyslexiaTestAssignmentResultTable(Table):
-    class Meta:
-        model = TestAssignment
-        fields: List[str] = []
-        orderable = False
+class DyslexiaTestAssignmentResultTable(DyslexiaTestAssignmentTable):
+    class Meta(DyslexiaTestAssignmentTable.Meta):
+        exclude = ("created",)
+        sequence = ("name", "cpr", "completed_date_time", "status", "actions")
 
-    student = tables.Column(
-        accessor=A("student__get_full_name"),
-        verbose_name=_("Testperson"),
-    )
-
-    test = tables.Column(
-        accessor=A("test__name"),
-        verbose_name=_("Test"),
-    )
-
-    start_date_time = DateTimeColumn(
-        verbose_name=_("Startet"),
+    completed_date_time = DateTimeColumn(
+        verbose_name=_("Gennemført"),
         format="DATETIME_FORMAT",
     )
 
     status = TemplateColumn(
-        template_name="dysleksi/admin/table_columns/test_assignment_status.html",
-        verbose_name=_("Teststatus"),
-        extra_context={"TestAssignmentStatus": TestAssignmentStatus},
+        template_name="dysleksi/admin/table_columns/dyslexia_result_status.html",
+        verbose_name=_("Resultatstatus"),
+        extra_context={"TestResultStatus": TestResultStatus},
     )
 
     actions = TemplateColumn(
-        template_name="dysleksi/admin/table_columns/dyslexia_test_actions.html",
+        template_name="dysleksi/admin/table_columns/dyslexia_result_actions.html",
         verbose_name=_("Handlinger"),
-        extra_context={"TestAssignmentStatus": TestAssignmentStatus},
     )
 
 
