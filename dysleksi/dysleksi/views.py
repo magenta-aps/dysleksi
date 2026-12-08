@@ -2377,12 +2377,22 @@ class ConsentStart(DetailView):
         # `login.views.DysleksiOIDCAuthenticationCallbackView` upon a successful login
         # using OIDC (MitID.)
         consent_request = self.get_object()
-        self.request.session["oidc_login_next_consent"] = reverse(
+        consent_return_url = reverse(
             "dysleksi:consent_confirm",
             kwargs={"pk": consent_request.pk},
         )
+        self.request.session["oidc_login_next_consent"] = consent_return_url
         self.request.session.save()
-        return super().get(request, *args, **kwargs)
+        response = super().get(request, *args, **kwargs)
+        # Store "return URL" in cookie as weel (for "django" logins)
+        response.set_cookie(
+            "back",
+            consent_return_url,
+            secure=True,
+            httponly=True,
+            samesite="None",
+        )
+        return response
 
 
 class ConsentConfirm(GroupRequiredMixin, ObjectPermissionsMixin, UpdateView):
