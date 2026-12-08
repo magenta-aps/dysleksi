@@ -1,0 +1,26 @@
+{% load i18n %}
+{% with record.status|label_from_choices:TestAssignmentStatus as status %}
+<span class="d-flex align-items-center">
+    {% if record.status == TestAssignmentStatus.PLANNED %}
+    <span class="d-flex align-items-center">
+        <i class="ph-fill ph-clock fs-5 me-1"></i>
+        {% translate "Oprettet" %}
+    </span>
+    {% elif record.status == TestAssignmentStatus.IN_PROGRESS %}
+    <span class="d-flex align-items-center text-primary">
+        <i class="ph ph-arrows-clockwise fs-5 me-1"></i>
+        {% translate "I gang" %}
+    </span>
+    {% elif record.status == TestAssignmentStatus.CANCELLED %}
+    <span class="d-flex align-items-center text-danger">
+        <i class="ph-fill ph-x fs-5 me-1"></i>
+        {% translate "Afbrudt" %}
+    </span>
+    {% else %}{# TestAssignmentStatus.COMPLETED #}
+    <span class="d-flex align-items-center text-success">
+        <i class="ph-fill ph-check fs-5 me-1"></i>
+        {% translate "Gennemført" %}
+    </span>
+    {% endif %}
+</span>
+{% endwith %}

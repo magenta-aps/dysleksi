@@ -115,6 +115,7 @@ from dysleksi.tables import (
     AnswerTimeTable,
     ClassStudentTable,
     ClassTable,
+    DyslexiaTestAssignmentResultTable,
     DyslexiaTestAssignmentTable,
     EmptyColumn,
     PartResultTable,
@@ -206,7 +207,7 @@ class RootView(UserTypeMixin, NavigationMixin, TemplateView):
         if not self.user.is_anonymous and self.user.is_teacher:
             return redirect("dysleksi:class_list")
         if not self.user.is_anonymous and self.user.is_test_leader:
-            return redirect("dysleksi:start_dyslexia_test")
+            return redirect("dysleksi:dyslexia_assignment_list")
         return super().get(request, *args, **kwargs)
 
     def get_template_prefix(self) -> str:
@@ -639,6 +640,31 @@ class TestAssignmentListView(
         return None
 
 
+class DyslexiaTestAssignmentListView(
+    GroupRequiredMixin, NavigationMixin, ListViewLogMixin, SingleTableView
+):
+    model = TestAssignment
+    table_class = DyslexiaTestAssignmentTable
+    groups_required = [TEST_LEADERS]
+    template_name = "dysleksi/admin/test_assignment/list_dyslexia.html"
+
+    def get_queryset(self):
+        qs = super().get_queryset()
+        # Only show dyslexia tests
+        qs = qs.filter(test__test_type=TestType.DYSLEXIA)
+        # Only show test assignments belonging to the test leader viewing the page
+        qs = qs.filter_user_permissions(self.user, "view")
+        # Add annotations used by `TestAssignmentTable`
+        qs = qs.annotate_status()
+        qs = qs.order_by("-start_date_time", "-id")
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        self.add_navigation_context(context, None, None)
+        return context
+
+
 class StartAssignmentView(GroupRequiredMixin, NavigationMixin, CreateView):
     template_name = "dysleksi/lobby/start_room.html"
     model = TestAssignment
@@ -798,16 +824,6 @@ class AssignmentDetailView(GroupRequiredMixin, NavigationMixin, DetailView):
             context_data["consent_url"] = self.request.build_absolute_uri(
                 reverse("dysleksi:consent_start", kwargs={"pk": consent_request.pk})
             )
-
-        # Determine if test leader can start this test at this moment
-        if cpr_person.consent_required and consent_request is not None:
-            response = getattr(consent_request, "response", None)
-            if response is None:
-                context_data["can_start"] = False
-            else:
-                context_data["can_start"] = response.accepted
-        else:
-            context_data["can_start"] = True
 
         self.add_navigation_context(context_data, None, self.object)
         return context_data
@@ -1124,7 +1140,7 @@ class AssignmentResultListView(TestAssignmentListView):
 
     def get_table_class(self):
         if self.user.is_test_leader:
-            return DyslexiaTestAssignmentTable
+            return DyslexiaTestAssignmentResultTable
         return TestAssignmentResultTable
 
     def get_queryset(self):

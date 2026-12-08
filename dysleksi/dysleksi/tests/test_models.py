@@ -81,6 +81,10 @@ class TestUser(DysleksiTest):
             with self.subTest(user=user, expected_str=expected_groupname):
                 self.assertTrue(user.has_group(expected_groupname))
 
+    def test_cpr_formatted(self):
+        self.assertEqual(self.student1.cpr_formatted, "1234567890")
+        self.assertIsNone(self.admin.cpr_formatted)
+
 
 class TestTestPartResultsBreakdownRange(DysleksiTest):
     def test_str(self):
