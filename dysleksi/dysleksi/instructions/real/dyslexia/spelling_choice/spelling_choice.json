@@ -147,7 +147,7 @@
     {
         "question_type": "multiple_choice",
         "sound": "resources/L110-185 Stavemåde/L128.mp3",
-        "correct": "kiparnersat",
+        "correct": "kipanersat",
         "correct_index": 0,
         "wrong": ["kipanarsat", "kipanersaq", "kipunersat", "kapinersat"]
     },
