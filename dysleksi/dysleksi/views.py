@@ -2090,7 +2090,9 @@ class PartResponseView(
             context["wordlength_table"] = ReadingWordLengthResultsTable(
                 data=[
                     {
-                        "word_length": f"{lower}-{upper}",
+                        "word_length": (
+                            f"{lower}-{upper}" if lower != upper else f"{lower}"
+                        ),
                         "questions_count": questions_data[
                             f"challenge_text_length__{lower}_{upper}__questions"
                         ],
