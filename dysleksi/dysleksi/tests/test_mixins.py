@@ -62,23 +62,23 @@ class TestCPRLookupMixin(DyslexiaTest):
 
     def test_search_handles_cpr(self):
         instance = self.get_instance()
-        cpr_persons = instance._search(self.adult.cpr)
+        cpr_persons = instance._search(str(self.adult.cpr))
         self.assertIsInstance(cpr_persons, list)
         self.assertEqual(len(cpr_persons), 1)
-        self.assertEqual(cpr_persons[0].cpr, self.adult.cpr)
+        self.assertEqual(cpr_persons[0].cpr, str(self.adult.cpr))
 
     def test_search_handles_name(self):
         instance = self.get_instance()
         cpr_persons = instance._search(self.adult.get_full_name())
         self.assertIsInstance(cpr_persons, list)
         self.assertEqual(len(cpr_persons), 1)
-        self.assertEqual(cpr_persons[0].cpr, self.adult.cpr)
+        self.assertEqual(cpr_persons[0].cpr, str(self.adult.cpr))
 
     def test_calls_pitu_cpr_lookup(self):
         instance = self.get_instance(mock=False)
-        instance._search(self.adult.cpr)
+        instance._search(str(self.adult.cpr))
         instance._client.get_person_info_from_cpr.assert_called_once_with(
-            self.adult.cpr
+            str(self.adult.cpr)
         )
 
     def test_calls_pitu_name_lookup(self):
@@ -91,7 +91,7 @@ class TestCPRLookupMixin(DyslexiaTest):
     def test_cpr_lookup_handles_pitu_exceptions(self):
         instance = self.get_instance(mock=False)
         instance._client.get_person_info_from_cpr.side_effect = HTTPError()
-        cpr_persons = instance._search(self.adult.cpr)
+        cpr_persons = instance._search(str(self.adult.cpr))
         self.assertIsInstance(cpr_persons, list)
         self.assertEqual(len(cpr_persons), 0)
 

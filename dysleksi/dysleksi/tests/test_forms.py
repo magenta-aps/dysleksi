@@ -183,6 +183,6 @@ class TestConsentForm(ConsentTest):
         field = form.fields["confirm"]
         self.assertEqual(
             field.label,
-            "Jeg afgiver mit samtykke til at Test Person (CPR 0202224444) må tage "
+            "Jeg afgiver mit samtykke til at Test Person (CPR 1202224444) må tage "
             "ordblindetest",
         )
