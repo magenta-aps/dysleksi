@@ -5,7 +5,7 @@ from datetime import date
 from unittest.mock import MagicMock
 
 from django.test import SimpleTestCase
-from integrations.pitu.client import PituClient
+from integrations.sts.client import DRVResponse, STSClient
 from requests.exceptions import HTTPError
 
 from dysleksi.mixins import CPRLookupMixin, CPRPerson
@@ -43,6 +43,27 @@ class TestCPRPerson(SimpleTestCase):
 
 
 class TestCPRLookupMixin(DyslexiaTest):
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls._mock_drv_response = DRVResponse(
+            None,
+            {
+                "results": [
+                    {
+                        "pnr": "cpr",
+                        "navn": [{"fornavn": "Fornavn", "efternavn": "Efternavn"}],
+                        "mor": [{"personnummer": "mor_cpr", "navn": "Mor navn"}],
+                        "far": [{"personnummer": "far_cpr", "navn": "Far navn"}],
+                    },
+                ]
+            },
+        )
+        cls._expected_parents = [
+            CPRPerson(cpr="mor_cpr", first_name="Mor", last_name="navn", parents=[]),
+            CPRPerson(cpr="far_cpr", first_name="Far", last_name="navn", parents=[]),
+        ]
+
     def get_instance(self, mock=True):
         instance = CPRLookupMixin()
         instance.mock = mock
@@ -52,7 +73,7 @@ class TestCPRLookupMixin(DyslexiaTest):
 
     def test_client_property(self):
         instance = self.get_instance()
-        self.assertIsInstance(instance._client, PituClient)
+        self.assertIsInstance(instance._client, STSClient)
 
     def test_searching_empty_term_returns_empty_list(self):
         instance = self.get_instance()
@@ -74,28 +95,28 @@ class TestCPRLookupMixin(DyslexiaTest):
         self.assertEqual(len(cpr_persons), 1)
         self.assertEqual(cpr_persons[0].cpr, str(self.adult.cpr))
 
-    def test_calls_pitu_cpr_lookup(self):
+    def test_calls_cpr_lookup(self):
         instance = self.get_instance(mock=False)
         instance._search(str(self.adult.cpr))
         instance._client.get_person_info_from_cpr.assert_called_once_with(
             str(self.adult.cpr)
         )
 
-    def test_calls_pitu_name_lookup(self):
+    def test_calls_name_lookup(self):
         instance = self.get_instance(mock=False)
         instance._search(self.adult.get_full_name())
         instance._client.get_person_info_from_name.assert_called_once_with(
             self.adult.first_name, self.adult.last_name
         )
 
-    def test_cpr_lookup_handles_pitu_exceptions(self):
+    def test_cpr_lookup_handles_exceptions(self):
         instance = self.get_instance(mock=False)
         instance._client.get_person_info_from_cpr.side_effect = HTTPError()
         cpr_persons = instance._search(str(self.adult.cpr))
         self.assertIsInstance(cpr_persons, list)
         self.assertEqual(len(cpr_persons), 0)
 
-    def test_name_lookup_handles_pitu_exceptions(self):
+    def test_name_lookup_handles_exceptions(self):
         instance = self.get_instance(mock=False)
         for exception in (HTTPError, IndexError):
             with self.subTest(exception=exception):
@@ -103,3 +124,17 @@ class TestCPRLookupMixin(DyslexiaTest):
                 cpr_persons = instance._search(self.adult.get_full_name())
                 self.assertIsInstance(cpr_persons, list)
                 self.assertEqual(len(cpr_persons), 0)
+
+    def test_cpr_lookup_returns_parents(self):
+        instance = self.get_instance(mock=False)
+        instance._client.get_person_info_from_cpr.return_value = self._mock_drv_response
+        cpr_persons = instance._search(str(self.adult.cpr))
+        self.assertListEqual(cpr_persons[0].parents, self._expected_parents)
+
+    def test_name_lookup_returns_parents(self):
+        instance = self.get_instance(mock=False)
+        instance._client.get_person_info_from_name.return_value = (
+            self._mock_drv_response
+        )
+        cpr_persons = instance._search(self.adult.get_full_name())
+        self.assertListEqual(cpr_persons[0].parents, self._expected_parents)

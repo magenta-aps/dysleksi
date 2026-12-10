@@ -189,6 +189,11 @@ Lint Javascript:
     EBOKS_CLIENT_ID: 99
     EBOKS_SYSTEM_ID: 3994
     EBOKS_CONTENT_TYPE_ID: 179343
+    STS_ENABLED: "False"
+    STS_BASE_URL: ""
+    DAFO_BASE_URL: ""
+    STS_USERNAME: ""
+    STS_PASSWORD: ""
 
   image: ${IMAGE_SHA}
   before_script:
