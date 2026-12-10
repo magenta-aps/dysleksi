@@ -110,7 +110,10 @@ class CreateTests(UpdateOrCreateTestsBase):
             TestPart.objects.get(name="Stavemåde").completion_source.name,
             "resources/Enhanced L001-L014/L011.mp3",
         )
-        self.assertEqual(TestPart.objects.get(name="Stavemåde").timeout, 8 * 60 * 1000)
+        self.assertEqual(
+            TestPart.objects.get(name="Stavemåde").timeout,
+            settings.DYSLEXIA_TIMEOUT * 60 * 1000,
+        )
         self.assertEqual(TestPart.objects.get(name="Lytteforståelse").timeout, 0)
 
     def test_resource_files_exist(self):
@@ -182,7 +185,7 @@ class CreateTests(UpdateOrCreateTestsBase):
     @patch("dysleksi.management.commands.update_or_create_tests.call_command")
     def test_answer_dyslexia_test(self, mock_call_command):
         test = Test.objects.filter(test_type=TestType.DYSLEXIA).first()
-        test_person = TestPerson.objects.get()
+        test_person = TestPerson.objects.last()
 
         answer_test(test)
         mock_call_command.assert_called_with(

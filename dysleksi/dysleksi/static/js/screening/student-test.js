@@ -707,10 +707,11 @@ export class StudentTestView {
         return true;
     }
 
-    async showNextQuestion() {
+    async showNextQuestion(outOfTime = false) {
         const canShow = await this.showQuestion(
             this.isPracticing,
             this.currentQuestionIndex + 1,
+            outOfTime,
         );
         return canShow;
     }
