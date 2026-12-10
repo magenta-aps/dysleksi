@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: MPL-2.0
 
+from django.conf import settings
+
 from dysleksi.models import TestPart, TestResource
 
 
@@ -370,7 +372,6 @@ def update_or_create_nonsense_word_pronunciation_test(
         name="resources/nonsense_word_pronunciation/Enhanced/Deltests/11c.2.mp3",
         sound="resources/nonsense_word_pronunciation/Enhanced/Deltests/11c.2.mp3",
     )
-
     part, created = TestPart.objects.update_or_create(
         name=name,
         defaults={
@@ -467,13 +468,14 @@ def update_or_create_dyslexia_test_part(
         name=completion_sound, sound=completion_sound
     )
 
+    timeout = settings.DYSLEXIA_TIMEOUT
     part, created = TestPart.objects.update_or_create(
         name=name,
         defaults={
             "name_kl": DYSLEXIA_PART_NAMES_KL[code_name],
             "order": list(DYSLEXIA_PART_NAMES_KL).index(code_name),
             "timeout": (
-                8 * 60 * 1000  # 8 minutes
+                timeout * 60 * 1000  # DYSLEXIA_TIMEOUT minutes
                 if code_name
                 in (
                     "choose_the_nonword",

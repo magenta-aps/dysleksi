@@ -101,6 +101,19 @@ class Command(BaseCommand):
             test_leader.save()
 
         test_person, created = TestPerson.objects.update_or_create(
+            username="voksen",
+            defaults={
+                "first_name": "Voksen",
+                "last_name": "Testperson",
+                "cpr": "0201221111",  # Born 1922
+                "uniid": "0201221111",
+            },
+        )
+        if created:
+            test_person.set_password("voksen")
+            test_person.save()
+
+        test_person, created = TestPerson.objects.update_or_create(
             username="testperson",
             defaults={
                 "first_name": "Test",

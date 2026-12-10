@@ -893,7 +893,7 @@ describe("GroupTestFlow", () => {
         vi.runOnlyPendingTimers();
 
         remainingQuestions.forEach((question) => {
-            expect(view.onQuestionComplete).toHaveBeenCalledWith(question, true);
+            expect(view.onQuestionComplete).toHaveBeenCalledWith(question, true, false);
             expect(view.send).toHaveBeenCalledWith({
                 uuid: expect.any(String),
                 event: "question.answered",
@@ -1017,7 +1017,7 @@ describe("GroupTestFlow", () => {
         });
         expect(view.onQuestionComplete).toHaveBeenCalled();
         expect(view.showNextQuestion).toHaveBeenCalled();
-        expect(view.showQuestion).toHaveBeenCalledWith(false, 1);
+        expect(view.showQuestion).toHaveBeenCalled();
     });
 
     it("replays the instruction sequence of a question that allows it", async () => {

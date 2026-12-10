@@ -29,12 +29,18 @@ export class GroupTestView extends StudentTestView {
             this.currentQuestionIndex,
         );
         remainingQuestions.forEach((question) => {
-            this.onQuestionComplete(question, true);
+            // Call with outOfTime == true and playSound == false
+            this.onQuestionComplete(question, true, false);
         });
     }
 
     // ---- Questions ----
-    async showQuestion(isPracticing, questionIndex, playWrongAnswerSound = true) {
+    async showQuestion(
+        isPracticing,
+        questionIndex,
+        playWrongAnswerSound = true,
+        outOfTime = false,
+    ) {
         const canShow = this.setQuestion(isPracticing, questionIndex);
         if (canShow) {
             console.log("---------------------------------------------");
@@ -169,7 +175,10 @@ export class GroupTestView extends StudentTestView {
                         // Keep the question on screen - the user must give an answer
                         // before they can continue.
                         console.debug("Waiting for user input ...");
-                        if (this.currentQuestion.playSoundWhenInstructionIsComplete) {
+                        if (
+                            !this.outOfTime &&
+                            this.currentQuestion.playSoundWhenInstructionIsComplete
+                        ) {
                             this.playChallengeSound(domEls.playBtn);
                         }
                         this.setupReminder();
@@ -179,8 +188,9 @@ export class GroupTestView extends StudentTestView {
 
             // Play challenge sound (this handles the case where the question does not have an instruction sequence)
             if (
-                this.currentQuestion.instruction_sequence === null ||
-                !this.currentQuestion.instruction_sequence
+                !outOfTime &&
+                (this.currentQuestion.instruction_sequence === null ||
+                    !this.currentQuestion.instruction_sequence)
             ) {
                 this.playChallengeSound(domEls.playBtn);
                 this.setupReminder();
@@ -266,10 +276,13 @@ export class GroupTestView extends StudentTestView {
                             );
 
                             console.log("Playing hint audio");
-                            this.domElements.playSound(
-                                this.currentQuestion.hintSource,
-                                this.audioContext,
-                            );
+                            /* istanbul ignore next */
+                            if (playSound) {
+                                this.domElements.playSound(
+                                    this.currentQuestion.hintSource,
+                                    this.audioContext,
+                                );
+                            }
 
                             console.log("Highlighting correct answer");
                             if (!correctLeft.button.classList.contains("selected")) {
@@ -328,7 +341,7 @@ export class GroupTestView extends StudentTestView {
         // Hide the image to avoid leaking into the next question
         this.domElements.hideChallengeImage();
 
-        if (await this.showNextQuestion()) {
+        if (await this.showNextQuestion(outOfTime)) {
             // Next question is being shown
         } else {
             // no more questions in set

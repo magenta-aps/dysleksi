@@ -1439,6 +1439,10 @@ msgstr ""
 msgid "Log ind med MitID"
 msgstr ""
 
+#: dysleksi/templates/dysleksi/consent/start.html
+msgid "Log ind med brugernavn og password"
+msgstr ""
+
 #: dysleksi/templates/dysleksi/lobby/staff.html
 msgid "Administrator"
 msgstr ""
