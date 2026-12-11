@@ -37,7 +37,7 @@
         {% translate "Tilbage til klassens resultater" %}
     </a>
     <div class="row">
-        <div class="col-9">
+        <div class="col-12">
             <h5 class="mt-2 mb-4">
                 <i class="ph ph-chart-bar fs-5"></i>
                 {% blocktranslate trimmed with part_name=part.localized_name %}
@@ -49,9 +49,6 @@
                     {% endblocktranslate %})
                 </span>
             </h5>
-        </div>
-        <div class="col-3">
-            {% include "dysleksi/admin/export_dropdown.html" %}
         </div>
     </div>
 

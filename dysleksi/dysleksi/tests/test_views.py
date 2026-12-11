@@ -2121,6 +2121,46 @@ class TestTestResponseView(ResponseTest):
             },
         )
 
+    def test_export(self):
+        for export_format, content_type in (
+            ("csv", "text/csv; charset=utf-8"),
+            (
+                "xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            ),
+            ("pdf", "application/pdf"),
+        ):
+            with self.subTest(export_format):
+                response = self.setup_view(
+                    TestResponseView,
+                    self.teacher,
+                    query_params={"export": export_format},
+                    assignment_pk=self.test_assignment_student.pk,
+                    response_pk=self.test_response_student.pk,
+                ).response
+                self.assertEqual(response["Content-Type"], content_type)
+                self.assertIn(
+                    f'filename="elevrapport-for-test1-elev-test1.{export_format}"',
+                    response["Content-Disposition"],
+                )
+                if export_format == "csv":
+                    self.assertEqual(
+                        response.content.decode().splitlines()[1:],
+                        [
+                            "Antal forsøgte;1;1;1;",
+                            "Antal oversprungne;0;0;0;",
+                            "Antal rigtige;0;1;1;",
+                            "Antal næsten rigtige;1;0;0;",
+                            "Rigtighedsprocent;50 %;100 %;100 %;",
+                            "Normscore;50 %;100 %;100 %;",
+                        ],
+                    )
+                if export_format == "xlsx":
+                    sheet = load_workbook(BytesIO(response.content)).active
+                    self.assertEqual(sheet["B6"].value, "50 %")
+                if export_format == "pdf":
+                    self.assertTrue(response.content.startswith(b"%PDF"))
+
 
 class TestPartResponseView(ResponseTest):
 
