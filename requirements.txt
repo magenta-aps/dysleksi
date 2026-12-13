@@ -98,7 +98,7 @@ mypy==2.4.1
 tblib==3.2.2
 
 ## Package dependencies
-pipdeptree==4.2.19
+pipdeptree==4.2.21
 
 
 # Dependencies of dependencies, pinned to specific versions.
