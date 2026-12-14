@@ -22,4 +22,5 @@ include(
     "pitu.py",
     "eboks.py",
     "select2.py",
+    "sts.py",
 )

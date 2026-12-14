@@ -8,9 +8,10 @@ from datetime import date
 from functools import cached_property
 
 from dateutil.relativedelta import relativedelta
+from django.conf import settings
 from django.db.models import CharField, Q, Value
 from django.db.models.functions import Cast, LPad
-from integrations.pitu.client import PituClient
+from integrations.sts.client import STSClient
 from requests.exceptions import HTTPError
 
 from dysleksi.models import Student
@@ -88,7 +89,6 @@ class CPRPerson:
 
 class CPRLookupMixin:
     cpr_pattern = re.compile(r"(\d{10}|\d{6}-\d{4})")
-    mock = True
 
     _mock_parents = [
         CPRPerson(
@@ -103,9 +103,13 @@ class CPRLookupMixin:
         ),
     ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.mock = not settings.STS["sts_enabled"]
+
     @cached_property
-    def _client(self) -> PituClient:
-        return PituClient.from_settings()
+    def _client(self) -> STSClient:
+        return STSClient.from_settings()
 
     def _search(self, term: str) -> list[CPRPerson]:
         term = term.strip()
@@ -134,26 +138,27 @@ class CPRLookupMixin:
             ]
 
         try:
-            data = self._client.get_person_info_from_cpr(cpr)
+            drv_response = self._client.get_person_info_from_cpr(cpr)
         except HTTPError as err:
             logger.error("error looking up CPR: %r", err)
             return []
         else:
             return [
                 CPRPerson(
-                    first_name=data.get("fornavn", ""),
-                    last_name=data.get("efternavn", ""),
-                    cpr=data["cpr"],
+                    first_name=item.first_name,
+                    last_name=item.last_name,
+                    cpr=item.cpr,
                     parents=[
                         CPRPerson(
-                            first_name=parent.get("fornavn", ""),
-                            last_name=parent.get("efternavn", ""),
+                            first_name=parent["first_name"],
+                            last_name=parent["last_name"],
                             cpr=parent["cpr"],
                             parents=[],
                         )
-                        for parent in data.get("forældre", [])
+                        for parent in item.parents()
                     ],
                 )
+                for item in drv_response
             ]
 
     def _search_name(self, *parts: str) -> list[CPRPerson]:
@@ -177,7 +182,7 @@ class CPRLookupMixin:
             ]
 
         try:
-            data = self._client.get_person_info_from_name(parts[0], parts[-1])
+            drv_response = self._client.get_person_info_from_name(parts[0], parts[-1])
         except HTTPError as err:
             logger.error("error looking up name: %r", err)
             return []
@@ -187,17 +192,18 @@ class CPRLookupMixin:
         else:
             return [
                 CPRPerson(
-                    first_name=data.get("fornavn", ""),
-                    last_name=data.get("efternavn", ""),
-                    cpr=data["cpr"],
+                    first_name=item.first_name,
+                    last_name=item.last_name,
+                    cpr=item.cpr,
                     parents=[
                         CPRPerson(
-                            first_name=parent.get("fornavn", ""),
-                            last_name=parent.get("efternavn", ""),
+                            first_name=parent["first_name"],
+                            last_name=parent["last_name"],
                             cpr=parent["cpr"],
                             parents=[],
                         )
-                        for parent in data.get("forældre", [])
+                        for parent in item.parents()
                     ],
                 )
+                for item in drv_response
             ]
