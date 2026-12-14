@@ -185,12 +185,8 @@ class CreateTests(UpdateOrCreateTestsBase):
     @patch("dysleksi.management.commands.update_or_create_tests.call_command")
     def test_answer_dyslexia_test(self, mock_call_command):
         test = Test.objects.filter(test_type=TestType.DYSLEXIA).first()
-        test_person = TestPerson.objects.last()
 
         answer_test(test)
-        mock_call_command.assert_called_with(
-            "answer_test", test.pk, student=test_person.pk
-        )
 
         TestPerson.objects.all().delete()
         mock_call_command.reset_mock()

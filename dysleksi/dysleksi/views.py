@@ -9,7 +9,7 @@ from dataclasses import asdict
 from datetime import timedelta
 from functools import cached_property, partial
 from math import ceil
-from typing import Any, Dict, List, Set, Tuple
+from typing import Any, Callable, Dict, List, Set, Tuple
 
 from audit.view_mixins import DetailViewLogMixin, ListViewLogMixin
 from django.conf import settings
@@ -1520,7 +1520,7 @@ class TestResponseView(
     TableExportMixin,
     DetailView,
 ):
-    # Results view of as Student's responses to an entire Test
+    # Results view of a Student's responses to an entire Test
     model = TestResponse
     template_name = "dysleksi/admin/test_response/detail.html"
     chart_template_name = "dysleksi/admin/test_response/chart.html"
@@ -1604,6 +1604,12 @@ class TestResponseView(
                 qs.annotate_questions_count(
                     f"questions_count{suffix}", Q(is_practice=False) & question_q
                 )
+                .annotate_questions_count(
+                    f"questions_with_partially_correct_options{suffix}",
+                    Q(questionresponse__correctness=Correctness.PARTIAL)
+                    & Q(is_practice=False)
+                    & question_q,
+                )
                 .annotate_questionresponses_count(
                     f"responses_count{suffix}",
                     Q(question__is_practice=False) & response_q,
@@ -1658,7 +1664,7 @@ class TestResponseView(
         extra_columns = []
         supercolumns_count = 0
 
-        field_spec: List[Tuple[StrOrPromise, str, str | None]] = [
+        field_spec: List[Tuple[StrOrPromise, str, str | Callable | None]] = [
             (_("Antal forsøgte"), "responses_count", None)
         ]
         if self.test_type != TestType.GROUP:
@@ -1668,7 +1674,17 @@ class TestResponseView(
             ]
         field_spec += [
             (_("Antal rigtige"), "correct_count", None),
-            (_("Antal næsten rigtige"), "almost_correct_count", None),
+            (
+                _("Antal næsten rigtige"),
+                "almost_correct_count",
+                # Show '-' for testparts that don't have 'almost correct'
+                # responses.
+                lambda i, v, s: (
+                    getattr(i, f"{v}{s}")
+                    if getattr(i, f"questions_with_partially_correct_options{s}") > 0
+                    else "-"
+                ),
+            ),
             (_("Rigtighedsprocent"), "correct_pct_of_answered", "%(value)s %%"),
             (_("Normscore"), "correct_pct_of_all", "%(value)s %%"),
         ]
@@ -1732,7 +1748,14 @@ class TestResponseView(
                                 (
                                     (
                                         column_values[correct_row]
-                                        + column_values[almost_correct_row]
+                                        + (
+                                            # This is necessary because this
+                                            # column may be "-".
+                                            column_values[almost_correct_row]
+                                            if type(column_values[almost_correct_row])
+                                            is int
+                                            else 0
+                                        )
                                         * PARTIAL_SCORE
                                     )
                                     / questions_count
@@ -1783,8 +1806,11 @@ class TestResponseView(
                     suffix = group_dict["key_suffix"]
                     # value_key is e.g. "correct_count",
                     # and suffix is e.g. "_store_bogstaver"
-                    value = getattr(item, f"{value_key}{suffix}")
-                    if value_fmt:
+                    if callable(value_fmt):
+                        value = value_fmt(item, value_key, suffix)
+                    else:
+                        value = getattr(item, f"{value_key}{suffix}")
+                    if type(value_fmt) is str:
                         # format as necessary, e.g. append a "%" sign
                         value = value_fmt % {"value": value}
                     row[item_key] = value
