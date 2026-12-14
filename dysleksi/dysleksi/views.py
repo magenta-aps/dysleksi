@@ -1517,6 +1517,7 @@ class TestResponseView(
     ObjectPermissionsMixin,
     NavigationMixin,
     DetailViewLogMixin,
+    TableExportMixin,
     DetailView,
 ):
     # Results view of as Student's responses to an entire Test
@@ -1817,6 +1818,12 @@ class TestResponseView(
                 part.pk in answered_parts,
             )
             for part in self.get_current_items()
+        }
+
+    def get_export_title(self) -> str:
+        return _("Elevrapport for %(name)s (%(test_name)s)") % {
+            "name": self.object.student.get_full_name(),
+            "test_name": self.object.assignment.test.name,
         }
 
     def render_to_response(self, context, **response_kwargs):
