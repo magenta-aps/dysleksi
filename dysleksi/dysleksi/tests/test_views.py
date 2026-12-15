@@ -1849,8 +1849,8 @@ class TestTestResponseView(ResponseTest):
                 {
                     "data_category": "Antal næsten rigtige",
                     f"{part_key_1}_lette_ord": 1,
-                    f"{part_key_1}_nemme_ord": 0,
-                    part_key_2: 0,
+                    f"{part_key_1}_nemme_ord": "-",
+                    part_key_2: "-",
                 },
                 {
                     "data_category": "Rigtighedsprocent",
@@ -1919,7 +1919,7 @@ class TestTestResponseView(ResponseTest):
                 {
                     "data_category": "Antal næsten rigtige",
                     f"{part_key_1}_lette_ord": 1,
-                    f"{part_key_1}_nemme_ord": 0,
+                    f"{part_key_1}_nemme_ord": "-",
                     part_key_2: None,
                 },
                 {
@@ -1972,7 +1972,7 @@ class TestTestResponseView(ResponseTest):
                 [["Antal forsøgte"], ["1"], ["1"], ["1"], []],
                 [["Antal oversprungne"], ["0"], ["0"], ["0"], []],
                 [["Antal rigtige"], ["0"], ["1"], ["1"], []],
-                [["Antal næsten rigtige"], ["1"], ["0"], ["0"], []],
+                [["Antal næsten rigtige"], ["1"], ["-"], ["-"], []],
                 [["Rigtighedsprocent"], ["50 %"], ["100 %"], ["100 %"], []],
                 [["Normscore"], ["50 %"], ["100 %"], ["100 %"], []],
                 [
@@ -2052,8 +2052,8 @@ class TestTestResponseView(ResponseTest):
             {
                 "data_category": "Antal næsten rigtige",
                 part_key_a: 1,
-                part_key_b: 0,
-                part_key_c: 0,
+                part_key_b: "-",
+                part_key_c: "-",
             },
         )
         self.assertEqual(
@@ -2150,7 +2150,7 @@ class TestTestResponseView(ResponseTest):
                             "Antal forsøgte;1;1;1;",
                             "Antal oversprungne;0;0;0;",
                             "Antal rigtige;0;1;1;",
-                            "Antal næsten rigtige;1;0;0;",
+                            "Antal næsten rigtige;1;-;-;",
                             "Rigtighedsprocent;50 %;100 %;100 %;",
                             "Normscore;50 %;100 %;100 %;",
                         ],
