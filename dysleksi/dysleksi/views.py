@@ -2121,6 +2121,7 @@ class PartResponseView(
         context["has_almost_correct"] = (
             self.object.testpart.has_partially_correct_answers
         )
+        number_to_string = {1: "Et", 2: "To", 3: "Tre", 4: "Fire"}
 
         if self.part.answer_time_data_breakdown_ranges:
             context["timeslot_table"] = AnswerByTimeResultsTable(
@@ -2157,7 +2158,11 @@ class PartResponseView(
             context["wordcount_table"] = ReadingWordCountResultsTable(
                 data=[
                     {
-                        "word_count": f"{lower}-{upper}",
+                        "word_count": (
+                            f"{lower}-{upper}"
+                            if lower != upper
+                            else f"{number_to_string[lower]} ord"
+                        ),
                         "questions_count": questions_data[
                             f"challenge_word_count__{lower}_{upper}__questions"
                         ],

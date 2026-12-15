@@ -432,7 +432,10 @@ def update_or_create_sentence_reading_test(
         part.set_data_breakdown_ranges(
             "answer_time_data_breakdown", [(None, 4), (4, None)]
         )
-        part.set_data_breakdown_ranges("wordcount_data_breakdown", [(1, 2), (3, 4)])
+        part.set_data_breakdown_ranges(
+            "wordcount_data_breakdown",
+            [("1", "1"), ("2", "2"), ("3", "3"), ("4", "4")],
+        )
 
     test.parts.add(part)
 
