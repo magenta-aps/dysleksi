@@ -724,7 +724,7 @@ msgid "næste"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/export_dropdown.html
-msgid "Eksportér"
+msgid "Eksportér (som PDF)"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/modals/base.html
@@ -1660,6 +1660,11 @@ msgstr ""
 
 #: dysleksi/views.py
 msgid "Antal næsten rigtige"
+msgstr ""
+
+#: dysleksi/views.py
+#, python-format
+msgid "Elevrapport for %(name)s (%(test_name)s)"
 msgstr ""
 
 #: dysleksi/views.py
