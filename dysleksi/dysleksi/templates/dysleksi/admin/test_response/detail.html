@@ -32,10 +32,12 @@
         {% translate "Tilbage til resultater" %}
     </a>
     {% else %}
-    <a href="{% url 'dysleksi:test_assignment_results' pk=object.assignment.pk %}" class="ms-3">
-        <i class="ph ph-arrow-elbow-left-up"></i>
-        {% translate "Tilbage til klassens resultater" %}
-    </a>
+        {% if assignment.test.test_type == "group" %}
+        <a href="{% url 'dysleksi:test_assignment_results' pk=object.assignment.pk %}" class="ms-3">
+            <i class="ph ph-arrow-elbow-left-up"></i>
+            {% translate "Tilbage til klassens resultater" %}
+        </a>
+        {% endif %}
     {% endif %}
     <div class="row">
         <div class="col-9">
