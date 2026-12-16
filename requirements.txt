@@ -92,7 +92,7 @@ coverage==7.18.0
 freezegun==1.5.5
 
 ## Code typing check
-mypy==2.4.1
+mypy==2.5.0
 
 ## test traceback for parallel tests
 tblib==3.2.2
