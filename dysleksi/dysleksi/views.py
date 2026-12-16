@@ -1511,6 +1511,11 @@ class AssignmentPartResultsView(
         return [(x.correct_proportion, x.answers_per_minute) for x in self.object_list]
 
 
+REVERSE_SORTED_QUESTION_GROUPS = {
+    "Bogstavbenævnelse",
+}
+
+
 class TestResponseView(
     GroupRequiredMixin,
     PaginationMixin,
@@ -1704,7 +1709,6 @@ class TestResponseView(
                 "part_name": part.localized_name,
                 "questions_count": part.questions.filter(is_practice=False).count(),
             }
-
             question_groups = part.questions.filter(
                 is_practice=False
             ).result_groups_map()
@@ -1712,8 +1716,13 @@ class TestResponseView(
             # Figure out which columns to show, including their groupings
             # (grouped columns will be joined in the output table by
             # having a row above with a colspan)
+            question_group_items = (
+                sorted(question_groups.items(), reverse=True)
+                if part.name in REVERSE_SORTED_QUESTION_GROUPS
+                else question_groups.items()
+            )
             part_columns: List[Tuple[str, Column]] = []
-            for group_name, questions in question_groups.items():
+            for group_name, questions in question_group_items:
                 column_key = self.group_map[part.pk][group_name]["part_pk_key"]
                 # Antal opgaver i denne søjle, som bedømmelsen regnes ud af
                 column_questions_count = questions.count()
@@ -1868,6 +1877,7 @@ class TestResponseView(
                 "pagination": self.get_pagination(),
                 "plot": self.get_plot_data(),
                 "part_names": self.get_part_names(),
+                "reverse_sorted_groups": REVERSE_SORTED_QUESTION_GROUPS,
             }
         )
         self.add_navigation_context(context, None, self.object.assignment)

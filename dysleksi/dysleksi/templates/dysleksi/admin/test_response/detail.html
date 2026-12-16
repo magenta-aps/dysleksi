@@ -146,11 +146,19 @@
                 <tr>
                     {% for part_pk, part_naming in part_names.items %}
                         {% with part_name=part_naming.0 subpart_names=part_naming.1 %}
-                            {% for subpart_name in subpart_names %}
-                                <td class="plot-x-scale-text-sub">
-                                <div>{{ subpart_name|default_if_none:"" }}</div>
-                                </td>
-                            {% endfor %}
+                            {% if part_name in reverse_sorted_groups %}
+                                {% for subpart_name in subpart_names reversed %}
+                                    <td class="plot-x-scale-text-sub">
+                                    <div>{{ subpart_name|default_if_none:"" }}</div>
+                                    </td>
+                                {% endfor %}
+                            {% else %}
+                                {% for subpart_name in subpart_names %}
+                                    <td class="plot-x-scale-text-sub">
+                                    <div>{{ subpart_name|default_if_none:"" }}</div>
+                                    </td>
+                                {% endfor %}
+                            {% endif %}
                         {% endwith %}
                     {% endfor %}
                 </tr>
