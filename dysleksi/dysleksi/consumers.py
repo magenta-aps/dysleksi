@@ -20,16 +20,28 @@ def db_sync_to_async(func):
 describe = sync_to_async(str, thread_sensitive=False)
 
 
-def client_network(scope) -> str:
+def get_network(address):
+    # Every IPv6 device has its own public address, but they share the prefix
+    prefix = 16 if ipaddress.ip_address(address).version == 4 else 64
+    network = ipaddress.ip_network(f"{address}/{prefix}", strict=False)
+    logger.info("network=%r prefix=%r", network, prefix)
+    return network
+
+
+def client_networks(scope) -> list:
+    networks = []
+
     forwarded_for = dict(scope["headers"]).get(b"x-forwarded-for")
     if forwarded_for:
+        logger.info("client_network: forwarded_for=%r", forwarded_for)
         # The client address is the first entry, the rest are proxies
-        address = forwarded_for.decode().split(",")[0].strip()
-    else:
-        address = scope["client"][0]
-    # Every IPv6 device has its own public address, but they share the prefix
-    prefix = 32 if ipaddress.ip_address(address).version == 4 else 64
-    return str(ipaddress.ip_network(f"{address}/{prefix}", strict=False))
+        client_addr = forwarded_for.decode().split(",")[0].strip()
+        networks.append(get_network(client_addr))
+
+    logger.info("client_network: client=%r", scope["client"])
+    networks.append(get_network(scope["client"][0]))
+
+    return networks
 
 
 class RelayConsumer(AsyncJsonWebsocketConsumer):
@@ -49,7 +61,7 @@ class RelayConsumer(AsyncJsonWebsocketConsumer):
         if self.user is None or not self.user.is_authenticated:
             raise DenyConnection("User not authenticated")
         self.user_name = await describe(self.user)
-        self.network = client_network(self.scope)
+        self.networks = client_networks(self.scope)
 
         self.room_name = self.scope["url_route"]["kwargs"]["room_name"]
         self.room_group_name = f"relay_{self.room_name}"
@@ -78,7 +90,7 @@ class RelayConsumer(AsyncJsonWebsocketConsumer):
                 return
 
         content["type"] = "relay.message"
-        content["senderNetwork"] = self.network
+        content["senderNetworks"] = [str(network) for network in self.networks]
         await self.channel_layer.group_send(self.room_group_name, content)
 
     @db_sync_to_async
@@ -124,8 +136,17 @@ class RelayConsumer(AsyncJsonWebsocketConsumer):
 
     async def relay_message(self, message: dict):
         content = {
-            k: v for k, v in message.items() if k not in ("type", "senderNetwork")
+            k: v for k, v in message.items() if k not in ("type", "senderNetworks")
         }
         # WebRTC is restricted to the local network, so it cannot reach other ones
-        content["sameNetwork"] = message["senderNetwork"] == self.network
+        content["sameNetwork"] = bool(
+            set(message["senderNetworks"]) & {str(network) for network in self.networks}
+        )
+        logger.info(
+            "content=%r sameNetwork=%r senderNetworks=%r networks=%r",
+            content,
+            content["sameNetwork"],
+            message["senderNetworks"],
+            self.networks,
+        )
         await self.send_json(content)

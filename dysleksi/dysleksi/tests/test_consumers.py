@@ -40,7 +40,7 @@ class TestRelayConsumer(TestCase):
         )
 
     async def _get_communicator(
-        self, forwarded_for: str | None = None
+        self, client_ip: str | None = None, forwarded_for: str | None = None
     ) -> WebsocketCommunicator:
         application = AuthMiddlewareStack(URLRouter(websocket_urlpatterns))
         headers = []
@@ -50,21 +50,21 @@ class TestRelayConsumer(TestCase):
             application, "/ws/relay/assignment_1234/", headers=headers
         )
         communicator.scope["user"] = self.test_user
-        communicator.scope["client"] = ("127.0.0.1", 1234)
+        communicator.scope["client"] = (client_ip or "127.0.0.1", 1234)
         return communicator
 
     async def _same_network(self, sender_ip: str, receiver_ip: str) -> bool:
-        sender = await self._get_communicator(f"{sender_ip}, 10.0.0.1")
-        receiver = await self._get_communicator(receiver_ip)
+        sender = await self._get_communicator(
+            client_ip=sender_ip, forwarded_for="10.0.0.1"
+        )
+        receiver = await self._get_communicator(client_ip=receiver_ip)
         await sender.connect()
         await receiver.connect()
         await sender.send_json_to({"event": "student.joined"})
-
         relayed = await receiver.receive_json_from()
-
         await sender.disconnect()
         await receiver.disconnect()
-        self.assertNotIn("senderNetwork", relayed)
+        self.assertNotIn("senderNetworks", relayed)
         return relayed["sameNetwork"]
 
     async def test_connect(self):
@@ -97,13 +97,17 @@ class TestRelayConsumer(TestCase):
         )
         await communicator.disconnect()
 
-    async def test_tells_whether_the_sender_is_on_the_same_network(self):
-        self.assertTrue(await self._same_network("192.0.2.1", "192.0.2.1"))
-        self.assertFalse(await self._same_network("192.0.2.1", "198.51.100.1"))
+    async def test_same_network_ipv4(self):
+        with self.subTest(case="same"):
+            self.assertTrue(await self._same_network("192.0.2.1", "192.0.2.1"))
+        with self.subTest(case="different"):
+            self.assertFalse(await self._same_network("192.0.2.1", "198.51.100.1"))
 
-    async def test_devices_in_an_ipv6_network_share_its_prefix(self):
-        self.assertTrue(await self._same_network("2001:db8::1", "2001:db8::2"))
-        self.assertFalse(await self._same_network("2001:db8::1", "2001:db8:0:1::1"))
+    async def test_same_network_ipv6(self):
+        with self.subTest(case="same"):
+            self.assertTrue(await self._same_network("2001:db8::1", "2001:db8::2"))
+        with self.subTest(case="different"):
+            self.assertFalse(await self._same_network("2001:db8::1", "2001:db8:0:1::1"))
 
 
 class TestLobbyInvitations(TransactionTestCase):
