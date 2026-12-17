@@ -2416,15 +2416,13 @@ class TestPartResponseView(ResponseTest):
         table = self.html_table_to_list(
             soup.find("div", id="test-results-table").find("table")
         )
-        self.assertEqual(
-            table,
-            [
-                [["Opg."], ["Rigtigt svar"], ["Elevens svar"], ["Tid"]],
-                [["1"], ["A / a"], ["A / a"], ["5 sek."]],
-                [["2"], ["B / b"], ["C / c"], ["5 sek."]],
-                [[], [], [], ["10 sek."]],
-            ],
-        )
+        expected = [
+            [["Opg."], ["Rigtigt svar"], ["Elevens svar"], ["Tid"]],
+            [["1"], ["A / a"], ["A / a"], ["5 sek."]],
+            [["2"], ["B / b"], ["C / c"], ["5 sek."]],
+            [[], [], [], ["10 sek."]],
+        ]
+        self.assertEqual(table, expected)
 
     def test_answer_table_individual_test(self):
         view = self.setup_view(
@@ -2446,21 +2444,27 @@ class TestPartResponseView(ResponseTest):
         table = self.html_table_to_list(
             soup.find("div", id="test-results-table").find("table")
         )
-        self.assertEqual(
-            table,
+        expected = [
+            # Header
             [
-                [
-                    ["Opg."],
-                    ["Ord"],
-                    ["Rigtigt svar"],
-                    ["Elevens svar"],
-                    ["Tid"],
-                    ["Bemærkning"],
-                ],
-                [["1"], ["TestOrd"], ["TestOrd"], [], ["3 sek."], []],
-                [[], [], [], [], ["3 sek."], []],
+                ["Opg."],
+                ["Ord"],
+                ["Rigtigt svar"],
+                ["Elevens svar"],
+                ["Tid"],
+                ["Bemærkning"],
             ],
-        )
+            # Questions without responses
+            [["1"], ["TestOrd"], [], ["TestOrd"], ["—"], []],
+            [["2"], [], [], [], ["—"], []],
+            [["3"], [], [], ["Forkert"], ["—"], []],
+            [["4"], [], [], [], ["—"], []],
+            # Question with response
+            [["5"], ["TestOrd"], [], [], ["3 sek."], []],
+            # Totals
+            [[], [], [], [], ["3 sek."], []],
+        ]
+        self.assertEqual(table, expected)
 
     def test_access(self):
         self.setup_view(

@@ -2098,10 +2098,34 @@ class PartResponseView(
         return 5
 
     def get_items(self):
+        def response_field(name):
+            return Coalesce(
+                Subquery(
+                    QuestionResponse.objects.filter(
+                        question=OuterRef("pk"),
+                        partresponse=self.object,
+                    ).values(name),
+                    output_field=CharField(),
+                ),
+                Value(None),
+            )
+
         return (
-            self.get_questionresponse_qs()
-            .select_related("question", "question__challenge")
-            .annotate(row_number=Window(expression=RowNumber(), order_by=F("pk").asc()))
+            self.get_question_qs()
+            .annotate(
+                row_number=Window(expression=RowNumber(), order_by=F("pk").asc()),
+                response_pk=response_field("pk"),
+                test_type=response_field(
+                    "partresponse__testresponse__assignment__test__test_type"
+                ),
+                correctness=response_field("correctness"),
+                finished_after=response_field("finished_after"),
+                answer_option=response_field("answer_option"),
+                answer_text=response_field("answer_text"),
+                answer_sound=response_field("answer_sound"),
+                actual_pronunciation=response_field("actual_pronunciation"),
+                note=response_field("note"),
+            )
             .order_by("pk")
         )
 
