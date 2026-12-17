@@ -1941,35 +1941,6 @@ $border-radius-student-card: $spacer / 4 * 3;
     display: inline-block;
   }
 
-  .answer-true {
-    color: $green-darker;
-    border-color: $green-darker;
-    border-width: 1px;
-    border-top-left-radius: 1rem;
-    border-bottom-left-radius: 1rem;
-    border-style: solid;
-    padding: 0.125rem 0.5rem;
-
-    &.answer-selected {
-      color: $white;
-      background-color: $green-darker;
-    }
-  }
-
-  .answer-false {
-    color: $red-darker-2;
-    border-color: $red-darker-2;
-    border-width: 1px;
-    border-top-right-radius: 1rem;
-    border-bottom-right-radius: 1rem;
-    border-style: solid;
-    padding: 0.125rem 0.5rem;
-
-    &.answer-selected {
-      color: $white;
-      background-color: $red-darker-2;
-    }
-  }
 }
 
 
