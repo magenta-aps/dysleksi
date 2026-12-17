@@ -54,18 +54,13 @@
                 </tr>
                 <tr>
                     <td>{% translate 'Antal elever:' %}</td>
-                    <td>
-                        <a href="#goto-students-tab">{{ object.students.count }}</a>
-                    </td>
+                    <td>{{ object.students.count }}</td>
                 </tr>
                 <tr>
                     <td>{% translate 'Kontaktlærer:' %}</td>
                     <td>{{ teacher.get_full_name }}</td>
                 </tr>
-                <tr>
-                    <td>{% translate 'Kontaktmail:' %}</td>
-                    <td>{{ teacher.email|default_if_none:'-' }}</td>
-                </tr>
+                {% comment %}
                 <tr>
                     <td>{% translate 'Gennemførte testforløb:' %}</td>
                     <td>
@@ -103,6 +98,7 @@
                         {% endfor %}
                     </td>
                 </tr>
+                {% endcomment %}
             </table>
         </div>
     </div>
