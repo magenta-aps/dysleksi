@@ -60,7 +60,6 @@
                     <td>{% translate 'Kontaktlærer:' %}</td>
                     <td>{{ teacher.get_full_name }}</td>
                 </tr>
-                {% comment %}
                 <tr>
                     <td>{% translate 'Gennemførte testforløb:' %}</td>
                     <td>
@@ -80,25 +79,6 @@
                         {% endfor %}
                     </td>
                 </tr>
-                <tr>
-                    <td>{% translate 'Planlagte testforløb:' %}</td>
-                    <td>
-                        {% for a in planned_test_assignments %}
-                        <span class="assignment d-inline-flex flex-column me-5">
-                            <div class="d-flex flex-row align-items-center">
-                                <i class="ph ph-calendar-check fs-5 me-1"></i>
-                                {{ a.test.name }}
-                            </div>
-                            <span class="date">
-                                {% blocktranslate trimmed with start=a.planned_date_time.period.lower %}
-                                Planlagt {{ start|date:"SHORT_DATE_FORMAT" }}
-                                {% endblocktranslate %}
-                            </span>
-                        </span>
-                        {% endfor %}
-                    </td>
-                </tr>
-                {% endcomment %}
             </table>
         </div>
     </div>
