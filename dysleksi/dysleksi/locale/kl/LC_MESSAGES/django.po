@@ -686,35 +686,6 @@ msgstr ""
 msgid "Kontaktlærer:"
 msgstr ""
 
-#: dysleksi/templates/dysleksi/admin/class/detail.html
-#: dysleksi/templates/dysleksi/admin/student/detail.html
-msgid "Kontaktmail:"
-msgstr ""
-
-#: dysleksi/templates/dysleksi/admin/class/detail.html
-#: dysleksi/templates/dysleksi/admin/student/detail.html
-msgid "Gennemførte testforløb:"
-msgstr ""
-
-#: dysleksi/templates/dysleksi/admin/class/detail.html
-#: dysleksi/templates/dysleksi/admin/student/detail.html
-#: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_result_actions.html
-#: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_test_actions.html
-#: dysleksi/templates/dysleksi/admin/table_columns/test_assignment_actions.html
-#: dysleksi/templates/dysleksi/admin/test_assignment/detail_group.html
-#: dysleksi/templates/dysleksi/admin/test_assignment/detail_individual.html
-msgid "Se resultater"
-msgstr ""
-
-#: dysleksi/templates/dysleksi/admin/class/detail.html
-msgid "Planlagte testforløb:"
-msgstr ""
-
-#: dysleksi/templates/dysleksi/admin/class/detail.html
-#, python-format
-msgid "Planlagt %(start|date:\"SHORT_DATE_FORMAT\")s"
-msgstr ""
-
 #: dysleksi/templates/dysleksi/admin/class/students_table.html
 msgid "forrige"
 msgstr ""
@@ -1055,6 +1026,14 @@ msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/table_columns/class_actions.html
 msgid "Se testoversigt"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_result_actions.html
+#: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_test_actions.html
+#: dysleksi/templates/dysleksi/admin/table_columns/test_assignment_actions.html
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail_group.html
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail_individual.html
+msgid "Se resultater"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/table_columns/dyslexia_test_actions.html
