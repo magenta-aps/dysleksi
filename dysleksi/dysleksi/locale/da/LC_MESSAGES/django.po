@@ -482,7 +482,7 @@ msgstr ""
 
 #: dysleksi/tables.py
 #, python-brace-format
-msgid "{x} minutter til {y} minutter"
+msgid "Næste {x} minutter"
 msgstr ""
 
 #: dysleksi/tables.py
@@ -796,18 +796,12 @@ msgid "Sprunget over"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/part_response/group/column_answer.html
-#: dysleksi/templates/dysleksi/admin/part_response/group/column_resource.html
 #: dysleksi/templates/dysleksi/admin/test_assignment/detail_individual.html
 msgid "Forkert"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/part_response/group/column_answer.html
 msgid "Eleven svarede"
-msgstr ""
-
-#: dysleksi/templates/dysleksi/admin/part_response/group/column_resource.html
-#: dysleksi/templates/dysleksi/admin/test_assignment/detail_individual.html
-msgid "Korrekt"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/part_response/group/detail.html
@@ -1303,6 +1297,10 @@ msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/test_assignment/detail_individual.html
 msgid "Markér svar som:"
+msgstr ""
+
+#: dysleksi/templates/dysleksi/admin/test_assignment/detail_individual.html
+msgid "Korrekt"
 msgstr ""
 
 #: dysleksi/templates/dysleksi/admin/test_assignment/detail_individual.html
