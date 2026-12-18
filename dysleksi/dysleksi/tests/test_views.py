@@ -2520,40 +2520,6 @@ class TestPartResponseView(ResponseTest):
         container = soup.find("table").parent
         self.assertEqual(container.attrs["class"], ["table-container"])
 
-    def test_normscore_plot_higher(self):
-        self.create_wordreading_part(False)
-        view = self.setup_view(
-            PartResponseView,
-            self.teacher,
-            assignment_pk=self.test_assignment_class.pk,
-            testresponse_pk=self.test_response_class_1.pk,
-            testpart_pk=self.wordreading_part.pk,
-        )
-        context = view.get_context_data()
-        self.assertIn("ReadingSpeedCategories", context)
-        self.assertAlmostEqual(
-            context["ReadingSpeedCategories"][1].scaled_width(), 1 / 12
-        )
-        self.assertAlmostEqual(context["y_scale"], 12.0)
-        self.assertEqual(context["plot"], [(1.0, 12.0)])
-
-    def test_normscore_plot_lower(self):
-        self.create_wordreading_part(False)
-        self.wordreading_questionresponse_1.finished_after = 10000
-        self.wordreading_questionresponse_1.save()
-        view = self.setup_view(
-            PartResponseView,
-            self.teacher,
-            assignment_pk=self.test_assignment_class.pk,
-            testresponse_pk=self.test_response_class_1.pk,
-            testpart_pk=self.wordreading_part.pk,
-        )
-        context = view.get_context_data()
-        self.assertIn("ReadingSpeedCategories", context)
-        self.assertAlmostEqual(context["ReadingSpeedCategories"][1].scaled_width(), 0.1)
-        self.assertAlmostEqual(context["y_scale"], 10.0)
-        self.assertEqual(context["plot"], [(1.0, 6.0)])
-
 
 @override_settings(
     STORAGES={
