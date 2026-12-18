@@ -2222,26 +2222,6 @@ class PartResponseView(
                 ]
             )
 
-        if self.part.show_normscore_speed_plot:
-            readingspeedcategory_max = (
-                ReadingSpeedCategory.objects.order_by("-upper_proportion_limit")
-                .values_list("upper_proportion_limit", flat=True)
-                .first()
-            )
-            result_max = self.object.answers_per_minute
-            y_scale = readingspeedcategory_max
-            if result_max is not None and result_max > y_scale:
-                y_scale = result_max
-
-            context["ReadingSpeedCategories"] = ReadingSpeedCategory.pk_map(
-                reverse=True, scale_max=y_scale
-            )
-            context["CorrectnessCategories"] = CorrectnessCategory.pk_map()
-            context["y_scale"] = y_scale
-            context["plot"] = [
-                (self.object.correct_proportion, self.object.answers_per_minute)
-            ]
-
         # Find ud af hvilken kolonne vi skal vise for "challenge"
         # (billede, tekst eller lyd)
         count_type_qs = (
