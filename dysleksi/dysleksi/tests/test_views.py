@@ -2326,7 +2326,7 @@ class TestPartResponseView(ResponseTest):
             [
                 [["Første 5 minutter"], ["4"]],
                 [["Alle"], ["4"]],
-                [["0 minutter til 7 minutter"], ["4"]],
+                [["Næste 7 minutter"], ["4"]],
                 [["Sidste 5 minutter"], ["0"]],
             ],
         )

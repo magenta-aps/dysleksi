@@ -463,7 +463,7 @@ class AnswerByTimeResultsTable(NonOrderableTableMixin, HeaderlessTableMixin, Tab
             return _("Første {x} minutter").format(x=upper)
         if upper is None:
             return _("Sidste {x} minutter").format(x=lower)
-        return _("{x} minutter til {y} minutter").format(x=lower, y=upper)
+        return _("Næste {x} minutter").format(x=upper - lower)
 
 
 class ReadingWordLengthResultsTable(NonOrderableTableMixin, Table):

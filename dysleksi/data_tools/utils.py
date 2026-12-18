@@ -91,7 +91,7 @@ def update_or_create_wordreading_1_test(
             part.update_or_create_test_resources(practice_questions_data, True)
 
         part.set_data_breakdown_ranges(
-            "answer_time_data_breakdown", [(None, 2), (2, 4), (4, 6)]
+            "answer_time_data_breakdown", [(None, 2), (2, 4), (4, None)]
         )
         part.set_data_breakdown_ranges(
             "wordlength_data_breakdown", [(3, 3), (4, 4), (5, 5), (6, 6), (7, 7)]
