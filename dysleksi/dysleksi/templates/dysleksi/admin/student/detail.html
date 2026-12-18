@@ -69,16 +69,7 @@
                 {% if main_class %}
                 <tr>
                     <td>{% translate 'Klasse:' %}</td>
-                    <td>
-                        {% has_permission main_class "view" as has_perm %}
-                        {% if has_perm %}
-                        <a href="{% url 'dysleksi:class_detail' pk=main_class.pk %}">
-                            {{ main_class }}
-                        </a>
-                        {% else %}
-                        {{ main_class }}
-                        {% endif %}
-                    </td>
+                    <td>{{ main_class }}</td>
                 </tr>
                 {% endif %}
                 {% if teacher %}
