@@ -66,10 +66,6 @@
                     <td>{% translate 'CPR-nummer:' %}</td>
                     <td>{{ object.cpr }}</td>
                 </tr>
-                <tr>
-                    <td>{% translate 'Kontaktmail:' %}</td>
-                    <td>{{ object.email|default_if_none:'-' }}</td>
-                </tr>
                 {% if main_class %}
                 <tr>
                     <td>{% translate 'Klasse:' %}</td>
@@ -91,6 +87,7 @@
                     <td>{{ teacher.get_full_name }}</td>
                 </tr>
                 {% endif %}
+                {% comment %}
                 <tr>
                     <td>{% translate 'Gennemførte testforløb:' %}</td>
                     <td>
@@ -110,6 +107,7 @@
                         {% endfor %}
                     </td>
                 </tr>
+                {% endcomment %}
             </table>
         </div>
     </div>
