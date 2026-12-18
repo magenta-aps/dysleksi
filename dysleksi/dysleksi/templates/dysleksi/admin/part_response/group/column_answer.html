@@ -1,10 +1,10 @@
 {% load i18n %}
-{% with question_type=record.question.question_type %}
+{% with question_type=record.question_type %}
     {% if question_type == QuestionType.MULTIPLE_CHOICE or question_type == QuestionType.MULTIPLE_CHOICE_WITH_DISPLAY_FIELD %}
         <div class="answer-multiple-choice">
-        {% for possible_answer in record.question.possible_answers.all %}
+        {% for possible_answer in record.possible_answers.all %}
             {% if possible_answer.is_teacher_judged %}
-                {% if record.answer_option == possible_answer %}
+                {% if record.answer_option == possible_answer.pk %}
                     {% include "dysleksi/admin/part_response/group/column_resource.html" with resource=possible_answer.resource %}
                 {% endif %}
             {% else %}
@@ -27,12 +27,11 @@
                 class="answer {% if record.correctness == "correct" %}answer-correct{% elif record.correctness == "partial" %}answer-almost-correct{% else %}answer-incorrect{% endif %}"
         >{{ record.answer_text|default_if_none:"&nbsp;" }}</div>
 
-
-    {% elif record.partresponse.testresponse.assignment.test.test_type != TestType.GROUP %}
+    {% elif record.test_type != TestType.GROUP %}
             {% if record.correctness == "correct" %}
                 <div class="answer answer-correct">
-                    {% if record.question.challenge.text %}
-                        {{ record.question.challenge.text }}
+                    {% if record.challenge.text %}
+                        {{ record.challenge.text }}
                     {% endif %}
                 </div>
             {% elif record.correctness == "skipped" %}
@@ -42,7 +41,7 @@
             {% endif %}
         {% if record.answer_sound %}
             <div class="audio">
-                <audio src="{% url 'dysleksi:question_response_answer_sound_detail' pk=record.pk %}" preload="auto"></audio>
+                <audio src="{% url 'dysleksi:question_response_answer_sound_detail' pk=record.response_pk %}" preload="auto"></audio>
                 <i class="ph-fill ph-play"></i>
                 <span class="ms-1"></span>
             </div>
@@ -52,12 +51,12 @@
                    {% if record.correctness == "wrong" %}
                    value="{{ record.actual_pronunciation|default_if_none:"" }}"
                    {% else %}
-                   value="{{ record.question.challenge.text|default_if_none:"" }}"
+                   value="{{ record.challenge.text|default_if_none:"" }}"
                    {% endif %}
                    placeholder="{% translate 'Eleven svarede' %}"
                    class="actual-pronunciation form-control d-inline w-50 ms-1"
                    data-attr="actual_pronunciation"
-                   data-pk="{{ record.pk }}"
+                   data-pk="{{ record.response_pk }}"
             />
         {% endif %}
     {% endif %}

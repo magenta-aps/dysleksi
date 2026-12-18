@@ -1,5 +1,5 @@
-{% if record.question.question_type == QuestionType.MULTIPLE_CHOICE_MATCH %}
-    {% include "dysleksi/admin/part_response/group/column_resource.html" with resource=record.question.correct_answer.resource split=True %}
+{% if record.question_type == QuestionType.MULTIPLE_CHOICE_MATCH %}
+    {% include "dysleksi/admin/part_response/group/column_resource.html" with resource=record.correct_answer.resource split=True %}
 {% else %}
-    {% include "dysleksi/admin/part_response/group/column_resource.html" with resource=record.question.correct_answer.resource %}
+    {% include "dysleksi/admin/part_response/group/column_resource.html" with resource=record.correct_answer.resource %}
 {% endif %}
