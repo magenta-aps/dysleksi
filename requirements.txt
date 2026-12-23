@@ -147,7 +147,7 @@ six==1.17.0
 soupsieve==4.1.6
 sqlparse==0.6.1
 Twisted==25.5.0
-txaio==26.11.1
+txaio==26.12.1
 typing_extensions==4.16.0
 ujson==6.1.0
 urllib3==2.8.1
